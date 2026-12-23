@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, withTimeout } from "@/lib/supabase/client";
 import type { BattingHand, Player, PlayerRole } from "@/lib/players";
 
 const selectClass =
@@ -30,43 +30,64 @@ export function PlayerForm({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    setError(null);
-    const supabase = createClient();
-
-    let photoUrl = player?.photo_url ?? null;
-    if (photoFile) {
-      const ext = photoFile.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const path = `${crypto.randomUUID()}.${ext}`;
-      const { error: uploadError } = await supabase.storage
-        .from("player-photos")
-        .upload(path, photoFile, { contentType: photoFile.type, upsert: false });
-      if (uploadError) {
-        setError(`Photo upload failed: ${uploadError.message}`);
-        setBusy(false);
-        return;
-      }
-      photoUrl = supabase.storage.from("player-photos").getPublicUrl(path).data.publicUrl;
-    }
-
-    const payload = {
-      name: name.trim(),
-      role,
-      batting_hand: battingHand,
-      bowling_style: bowlingStyle.trim() || null,
-      photo_url: photoUrl,
-    };
-
-    const { error: dbError } = player
-      ? await supabase.from("players").update(payload).eq("id", player.id)
-      : await supabase.from("players").insert(payload);
-
-    if (dbError) {
-      setError(dbError.message);
-      setBusy(false);
+    if (!name.trim()) {
+      setError("Please enter the player's name.");
       return;
     }
-    onDone();
+    setBusy(true);
+    setError(null);
+    try {
+      const supabase = createClient();
+
+      let photoUrl = player?.photo_url ?? null;
+      if (photoFile) {
+        const ext =
+          photoFile.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") ||
+          "jpg";
+        const path = `${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = await withTimeout(
+          supabase.storage
+            .from("player-photos")
+            .upload(path, photoFile, {
+              contentType: photoFile.type,
+              upsert: false,
+            })
+        );
+        if (uploadError) {
+          setError(`Photo upload failed: ${uploadError.message}`);
+          return;
+        }
+        photoUrl = supabase.storage
+          .from("player-photos")
+          .getPublicUrl(path).data.publicUrl;
+      }
+
+      const payload = {
+        name: name.trim(),
+        role,
+        batting_hand: battingHand,
+        bowling_style: bowlingStyle.trim() || null,
+        photo_url: photoUrl,
+      };
+
+      const { error: dbError } = await withTimeout(
+        player
+          ? supabase.from("players").update(payload).eq("id", player.id)
+          : supabase.from("players").insert(payload)
+      );
+
+      if (dbError) {
+        setError(
+          `${dbError.message} — if this says permission denied (403) or 401, you are not logged in as the super admin, or the Supabase keys in Vercel are wrong. Log out, log in again at /admin/login, then retry.`
+        );
+        return;
+      }
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, withTimeout } from "@/lib/supabase/client";
 
 /** Super-admin email/password login (PRD §2). Sign-up is NOT offered here:
  *  the only admin account is created by you in Supabase (see SETUP.md),
@@ -19,32 +19,50 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const supabase = createClient();
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    if (signInError || !data.user) {
-      setError(signInError?.message ?? "Login failed. Check your email and password.");
-      setBusy(false);
-      return;
-    }
-    // Must be allowlisted and NOT anonymous (PRD §9).
-    const { data: adminRow } = await supabase
-      .from("admins")
-      .select("user_id")
-      .eq("user_id", data.user.id)
-      .maybeSingle();
-    if (!adminRow) {
-      await supabase.auth.signOut();
-      setError(
-        "This account is not a super admin. Ask Aditya to add it to the admins table (SETUP.md, step S5)."
+    try {
+      const supabase = createClient();
+      const { data, error: signInError } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        })
       );
+      if (signInError || !data.user) {
+        setError(
+          signInError?.message ??
+            "Login failed. Check your email and password."
+        );
+        return;
+      }
+      // Must be allowlisted and NOT anonymous.
+      const { data: adminRow, error: adminError } = await withTimeout(
+        supabase
+          .from("admins")
+          .select("user_id")
+          .eq("user_id", data.user.id)
+          .maybeSingle()
+      );
+      if (adminError) {
+        await supabase.auth.signOut();
+        setError(
+          `Could not verify admin access: ${adminError.message}. If this says permission denied / 403, the admins table in Supabase is missing its self-read policy — re-run the SQL file.`
+        );
+        return;
+      }
+      if (!adminRow) {
+        await supabase.auth.signOut();
+        setError(
+          "This account signed in, but it is NOT in the admins table. In Supabase SQL Editor run: insert into public.admins (user_id) select id from auth.users where email = 'YOUR_EMAIL';"
+        );
+        return;
+      }
+      router.push("/admin");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login failed. Please try again.");
+    } finally {
       setBusy(false);
-      return;
     }
-    router.push("/admin");
-    router.refresh();
   }
 
   return (
