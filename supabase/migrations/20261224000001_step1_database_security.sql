@@ -133,6 +133,20 @@ drop trigger if exists trg_matches_touch on public.matches;
 create trigger trg_matches_touch before update on public.matches
   for each row execute function public.touch_updated_at();
 
+-- ── Table privileges (REQUIRED — RLS policies alone are not enough) ────────
+-- On some Supabase projects new tables get no SELECT/INSERT/UPDATE/DELETE for
+-- anon/authenticated, so every API call fails with "permission denied".
+-- RLS still decides WHICH rows each role may touch; these grants only open
+-- the door far enough for the policies to run.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.players, public.matches, public.match_players, public.balls
+  to anon, authenticated;
+grant select on public.admins to authenticated;   -- RLS self-read only
+grant insert, update, delete on public.players, public.matches, public.match_players, public.balls
+  to authenticated;                                -- RLS: scorer / super admin only
+grant all on public.players, public.matches, public.match_players, public.balls, public.admins
+  to service_role;
+
 -- ── Security helpers (PRD §2/§9) ────────────────────────────────────────────
 -- True ONLY for a signed-in, non-anonymous user listed in admins.
 -- Anonymous scorers can never pass this (auth.jwt() ->> 'is_anonymous').
@@ -157,6 +171,9 @@ as $$
         where m.id = p_match_id and m.scorer_id = auth.uid()
       );
 $$;
+
+grant execute on function public.is_super_admin(), public.can_control_match(uuid), public.touch_updated_at()
+  to anon, authenticated, service_role;
 
 -- ── Row Level Security ──────────────────────────────────────────────────────
 alter table public.players       enable row level security;
