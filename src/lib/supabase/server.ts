@@ -1,13 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { normalizeSupabaseKey, normalizeSupabaseUrl } from "./url";
 
 /** Server client bound to the request cookies (admin session). */
 export async function createClient(): Promise<SupabaseClient> {
   const cookieStore = await cookies();
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL),
+    normalizeSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
     {
       cookies: {
         getAll() {
@@ -19,7 +20,7 @@ export async function createClient(): Promise<SupabaseClient> {
               cookieStore.set(name, value, options)
             );
           } catch {
-            // Called from a Server Component — middleware refreshes the session.
+            // Called from a Server Component — the proxy refreshes the session.
           }
         },
       },

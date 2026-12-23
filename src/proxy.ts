@@ -1,5 +1,6 @@
 ﻿import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { normalizeSupabaseKey, normalizeSupabaseUrl } from "@/lib/supabase/url";
 
 /**
  * Guards /admin (except the login page itself, which must never run this
@@ -17,17 +18,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) {
-    const login = request.nextUrl.clone();
-    login.pathname = "/admin/login";
-    return NextResponse.redirect(login);
-  }
-
   let response = NextResponse.next({ request });
 
   try {
+    const url = normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+    const anonKey = normalizeSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll() {
