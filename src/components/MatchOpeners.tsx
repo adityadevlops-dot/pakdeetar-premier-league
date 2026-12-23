@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { getCurrentUser, isAdminUser } from "@/lib/auth";
+import { ensureScorerUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { otherSide, teamName, type LineupRow, type Match, type Side } from "@/lib/matches";
 import { battingFirst } from "@/lib/scoring/engine";
@@ -103,7 +103,7 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
     (async () => {
       try {
         const supabase = createClient();
-        const user = await getCurrentUser(supabase);
+        await ensureScorerUser(supabase);
         const { data: matchData, error: matchError } = await withTimeout(
           supabase.from("matches").select("*").eq("id", matchId).maybeSingle()
         );
@@ -114,13 +114,6 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
           return;
         }
         const loadedMatch = matchData as Match;
-        const admin = await isAdminUser(supabase, user);
-        if (!user || (loadedMatch.scorer_id !== user.id && !admin)) {
-          setFatal(
-            "This match was started on another device. Only the phone that started it can choose the openers."
-          );
-          return;
-        }
 
         const [
           { data: lineupRows, error: lineupError },

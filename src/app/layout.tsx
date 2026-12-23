@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import { PwaRegister } from "@/components/PwaRegister";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -9,7 +10,21 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Pakdeetar Premier League — Scoring",
   description: "Score village cricket matches live. One phone scores, everyone else watches.",
-  icons: { icon: "/pakdeetar-premier-league-logo.svg" },
+  applicationName: "Pakdeetar Premier League",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/pakdeetar-premier-league-logo.svg",
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "PPL Scoring",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#06231b",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,16 +50,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </span>
               </span>
             </Link>
-            <nav className="ml-auto flex items-center gap-2 text-sm font-semibold">
+            <nav className="ml-auto flex items-center gap-1 text-sm font-semibold sm:gap-2">
+              <Link
+                href="/#live"
+                className="flex min-h-11 items-center rounded-lg px-2.5 text-[#f5efdf] hover:bg-white/10 sm:px-3"
+              >
+                Live
+              </Link>
               <Link
                 href="/players"
-                className="flex min-h-11 items-center rounded-lg px-3 text-[#f5efdf] hover:bg-white/10"
+                className="flex min-h-11 items-center rounded-lg px-2.5 text-[#f5efdf] hover:bg-white/10 sm:px-3"
               >
                 Players
               </Link>
               <Link
                 href="/admin/login"
-                className="flex min-h-11 items-center rounded-lg bg-[#d4a84b] px-3 text-[#06231b] hover:bg-[#e5bd68]"
+                className="flex min-h-11 items-center rounded-lg bg-[#d4a84b] px-2.5 text-[#06231b] hover:bg-[#e5bd68] sm:px-3"
               >
                 Admin
               </Link>
@@ -55,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="border-t border-white/10 px-4 py-4 text-center text-xs text-[#f5efdf]/60">
           Pakdeetar Premier League · Village cricket, scored live.
         </footer>
+        <PwaRegister />
       </body>
     </html>
   );

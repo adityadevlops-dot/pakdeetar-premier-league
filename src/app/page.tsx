@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LiveMatches } from "@/components/LiveMatches";
 
 export default function Home() {
   return (
@@ -48,6 +49,8 @@ export default function Home() {
           Admin
         </Link>
       </div>
+
+      <LiveMatches />
 
       <section className="grid w-full max-w-2xl gap-3 text-left sm:grid-cols-3">
         <div className="card p-5">

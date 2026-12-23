@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { MatchSteps, type MatchStep } from "@/components/MatchSteps";
 import { NumberStepper } from "@/components/NumberStepper";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { getCurrentUser, isAdminUser } from "@/lib/auth";
+import { ensureScorerUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import {
   isBeforeToss,
@@ -46,7 +46,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
     (async () => {
       try {
         const supabase = createClient();
-        const user = await getCurrentUser(supabase);
+        await ensureScorerUser(supabase);
         const { data: matchData, error: matchError } = await withTimeout(
           supabase.from("matches").select("*").eq("id", matchId).maybeSingle()
         );
@@ -57,11 +57,6 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
           return;
         }
         const loadedMatch = matchData as Match;
-        const admin = await isAdminUser(supabase, user);
-        if (!user || (loadedMatch.scorer_id !== user.id && !admin)) {
-          setFatal("This match was started on another device. Only the phone that started it can pick the teams.");
-          return;
-        }
 
         const [{ data: playerRows, error: playersError }, { data: lineupRows, error: lineupError }] =
           await Promise.all([

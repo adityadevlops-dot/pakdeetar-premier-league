@@ -5,9 +5,22 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { getCurrentUser, isAdminUser } from "@/lib/auth";
+import { ensureScorerUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { teamName, type LineupRow, type Match, type MatchStatus } from "@/lib/matches";
+import {
+  applyPending,
+  clearCachedMatch,
+  loadCachedMatch,
+  loadQueue,
+  saveCachedMatch,
+  saveQueue,
+  type MatchData,
+  type PendingAction,
+  type PendingBall,
+  type PendingNextPlayer,
+  type PendingUndo,
+} from "@/lib/offline";
 import {
   ScoringError,
   WICKET_LABELS,
@@ -55,12 +68,7 @@ import {
 import { createClient, withTimeout } from "@/lib/supabase/client";
 
 /** Everything loaded from the database for this match. */
-interface RawLoaded {
-  match: Match;
-  players: MatchPlayerOption[];
-  inningsRows: InningsRow[];
-  ballRows: BallRow[];
-}
+type RawLoaded = MatchData;
 
 interface RecordResult {
   ball: BallRow;
@@ -78,8 +86,6 @@ interface UndoResult {
 type Panel =
   | { kind: "wide" }
   | { kind: "no_ball" }
-  | { kind: "bye" }
-  | { kind: "leg_bye" }
   | { kind: "wicket_type" }
   | { kind: "wicket_out"; type: WicketType }
   | { kind: "wicket_fielder"; type: WicketType; outBatter: OutBatter };
@@ -106,6 +112,27 @@ function newBallId(): string {
 
 function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/** How long a scoring tap waits for the server before it is kept on the phone instead. */
+const RPC_TIMEOUT = 8000;
+
+/** True unless the phone clearly knows it has no internet. */
+function isOnlineNow(): boolean {
+  return typeof navigator === "undefined" || navigator.onLine !== false;
+}
+
+/**
+ * A database error always carries a code; a network failure hides inside an
+ * error object with an empty code. That difference decides whether a ball was
+ * refused by the server or simply never reached it.
+ */
+function errorCode(err: unknown): string | null {
+  if (err && typeof err === "object" && "code" in err) {
+    const code = (err as { code?: unknown }).code;
+    if (typeof code === "string" && code.length > 0) return code;
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -346,6 +373,9 @@ function ScoreStrip({
 export function MatchLive({ matchId }: { matchId: string }) {
   const router = useRouter();
   const [loaded, setLoaded] = useState<RawLoaded | null>(null);
+  const [pending, setPending] = useState<PendingAction[]>([]);
+  const [online, setOnline] = useState(true);
+  const [syncing, setSyncing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [fatal, setFatal] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -353,24 +383,41 @@ export function MatchLive({ matchId }: { matchId: string }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const aliveRef = useRef(true);
   const busyRef = useRef(false);
+  const loadedRef = useRef<RawLoaded | null>(null);
+  const pendingRef = useRef<PendingAction[]>([]);
+  const flushingRef = useRef(false);
+
+  /** Replace the last-known server state (and the copy saved on this phone). */
+  const commitLoaded = useCallback(
+    (next: RawLoaded | null) => {
+      loadedRef.current = next;
+      setLoaded(next);
+      if (next) saveCachedMatch(matchId, next);
+      else clearCachedMatch(matchId);
+    },
+    [matchId]
+  );
+
+  /** Replace the queue of taps waiting to reach the server. */
+  const commitPending = useCallback(
+    (next: PendingAction[]) => {
+      pendingRef.current = next;
+      setPending(next);
+      saveQueue(matchId, next);
+    },
+    [matchId]
+  );
 
   const fetchMatch = useCallback(async (): Promise<{ loaded: RawLoaded } | { fatal: string }> => {
     const supabase = createClient();
-    const user = await getCurrentUser(supabase);
+    // Any phone can score: it just gets a silent scoring session (no account).
+    await ensureScorerUser(supabase);
     const { data: matchData, error: matchError } = await withTimeout(
       supabase.from("matches").select("*").eq("id", matchId).maybeSingle()
     );
     if (matchError) throw matchError;
     if (!matchData) return { fatal: "We couldn't find this match." };
     const match = matchData as Match;
-
-    const admin = await isAdminUser(supabase, user);
-    if (!user || (match.scorer_id !== user.id && !admin)) {
-      return {
-        fatal:
-          "This match was started on another device. Only the phone that started it can score it.",
-      };
-    }
 
     const [lineupRes, playersRes, inningsRes, ballsRes] = await Promise.all([
       withTimeout(
@@ -401,17 +448,156 @@ export function MatchLive({ matchId }: { matchId: string }) {
     };
   }, [matchId]);
 
+  /** Reload everything from the database (after an error or a manual refresh). */
+  const reconcile = useCallback(async (): Promise<boolean> => {
+    try {
+      const result = await fetchMatch();
+      if (!aliveRef.current) return true;
+      if ("fatal" in result) {
+        commitLoaded(null);
+        commitPending([]);
+        setFatal(result.fatal);
+      } else {
+        commitLoaded(result.loaded);
+      }
+      return true;
+    } catch (err) {
+      console.error("Score refresh failed:", err);
+      return false;
+    }
+  }, [fetchMatch, commitLoaded, commitPending]);
+
+  /**
+   * Send the taps saved on this phone to the server, oldest first. Stops at the
+   * first network problem and keeps the rest for later. A tap the server
+   * refuses (score moved on, or another phone took over) is never retried
+   * blindly: the real score is reloaded instead.
+   */
+  const flushQueue = useCallback(async (): Promise<void> => {
+    if (flushingRef.current) return;
+    if (pendingRef.current.length === 0) return;
+    if (!isOnlineNow()) {
+      if (aliveRef.current) setOnline(false);
+      return;
+    }
+    flushingRef.current = true;
+    if (aliveRef.current) setSyncing(true);
+    const supabase = createClient();
+
+    /** The server accepted this tap: move it from the queue into the saved score. */
+    const confirmAction = (action: PendingAction) => {
+      const base = loadedRef.current;
+      if (base) commitLoaded(applyPending(base, [action]));
+      commitPending(pendingRef.current.slice(1));
+    };
+
+    try {
+      while (pendingRef.current.length > 0 && aliveRef.current) {
+        const action = pendingRef.current[0];
+        let response: { data: unknown; error: unknown } | null = null;
+        try {
+          const call =
+            action.kind === "ball"
+              ? supabase.rpc("record_match_ball", action.rpc)
+              : action.kind === "next_player"
+                ? supabase.rpc("set_match_next_player", action.rpc)
+                : supabase.rpc("undo_last_ball", action.rpc);
+          const res = await withTimeout(call, RPC_TIMEOUT);
+          response = { data: res.data, error: res.error };
+        } catch (err) {
+          console.error("Sync request failed:", err);
+          if (aliveRef.current) setOnline(false);
+          return;
+        }
+
+        const rpcError = response.error;
+        if (rpcError) {
+          const code = errorCode(rpcError);
+          if (!code) {
+            // Never reached the server: keep the tap and try again later.
+            if (aliveRef.current) setOnline(false);
+            return;
+          }
+          const message =
+            rpcError && typeof rpcError === "object" && "message" in rpcError
+              ? String((rpcError as { message?: unknown }).message ?? "")
+              : "";
+          if (action.kind === "next_player" && /already set/i.test(message)) {
+            // A slow earlier try did reach the server. The player is already in place.
+            confirmAction(action);
+            continue;
+          }
+          // The server refused this tap. Drop the queue and reload the real score.
+          commitPending([]);
+          if (code === "42501") {
+            await reconcile();
+            return;
+          }
+          await reconcile();
+          if (aliveRef.current) {
+            setError(
+              friendlyError(
+                rpcError,
+                "The saved balls could not be added to the score. Check the score and score them again."
+              )
+            );
+          }
+          return;
+        }
+        confirmAction(action);
+      }
+
+      if (aliveRef.current && pendingRef.current.length === 0) {
+        setOnline(true);
+        // Pull the server's own copy (exact times, saved rows) once everything is in.
+        await reconcile();
+      }
+    } finally {
+      flushingRef.current = false;
+      if (aliveRef.current) setSyncing(false);
+    }
+  }, [commitLoaded, commitPending, reconcile]);
+
+  // Open straight from what this phone saved, so scoring works even with no
+  // internet, then catch up with the server in the background.
   useEffect(() => {
     aliveRef.current = true;
+
     (async () => {
+      // Let the first paint finish, then open from what this phone saved.
+      await Promise.resolve();
+      if (!aliveRef.current) return;
+      const cached = loadCachedMatch(matchId);
+      if (cached) {
+        loadedRef.current = cached;
+        setLoaded(cached);
+      }
+      const queued = loadQueue(matchId);
+      if (queued.length > 0) {
+        pendingRef.current = queued;
+        setPending(queued);
+      }
+      if (!isOnlineNow()) setOnline(false);
+
       try {
         const result = await fetchMatch();
         if (!aliveRef.current) return;
-        if ("fatal" in result) setFatal(result.fatal);
-        else setLoaded(result.loaded);
+        if ("fatal" in result) {
+          commitLoaded(null);
+          commitPending([]);
+          setFatal(result.fatal);
+        } else {
+          commitLoaded(result.loaded);
+          setOnline(true);
+          if (pendingRef.current.length > 0) void flushQueue();
+        }
       } catch (err) {
         console.error("Live screen load failed:", err);
-        if (aliveRef.current) {
+        if (!aliveRef.current) return;
+        if (loadedRef.current) {
+          // Saved match on this phone: keep scoring and sync when the internet returns.
+          setOnline(false);
+        } else {
           setFatal("We couldn't load this match. Check your connection and try again.");
         }
       } finally {
@@ -421,47 +607,65 @@ export function MatchLive({ matchId }: { matchId: string }) {
     return () => {
       aliveRef.current = false;
     };
-  }, [fetchMatch]);
+  }, [fetchMatch, flushQueue, commitLoaded, commitPending, matchId]);
 
-  /** Reload everything from the database (after an error or a manual refresh). */
-  const reconcile = useCallback(async (): Promise<boolean> => {
-    try {
-      const result = await fetchMatch();
-      if (!aliveRef.current) return true;
-      if ("fatal" in result) {
-        setLoaded(null);
-        setFatal(result.fatal);
-      } else {
-        setLoaded(result.loaded);
+  // Try again as soon as the connection comes back, or when the app is reopened.
+  useEffect(() => {
+    const handleOnline = () => {
+      setOnline(true);
+      void flushQueue();
+    };
+    const handleOffline = () => setOnline(false);
+    const handleVisible = () => {
+      if (document.visibilityState === "visible" && pendingRef.current.length > 0) {
+        void flushQueue();
       }
-      return true;
-    } catch (err) {
-      console.error("Score refresh failed:", err);
-      return false;
-    }
-  }, [fetchMatch]);
+    };
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    document.addEventListener("visibilitychange", handleVisible);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      document.removeEventListener("visibilitychange", handleVisible);
+    };
+  }, [flushQueue]);
+
+  // While taps are waiting, keep retrying quietly (a weak signal often drops
+  // the first try and lets the next one through).
+  useEffect(() => {
+    if (pending.length === 0) return;
+    const timer = setInterval(() => void flushQueue(), 5000);
+    return () => clearInterval(timer);
+  }, [pending.length, flushQueue]);
+
+  /** The match as it looks with the taps saved on this phone included. */
+  const viewData = useMemo(
+    () => (loaded ? applyPending(loaded, pending) : null),
+    [loaded, pending]
+  );
 
   const built = useMemo(() => {
-    if (!loaded) return null;
+    if (!viewData) return null;
     try {
       const snapshot = buildMatchSnapshot({
-        match: loaded.match,
-        inningsRows: loaded.inningsRows,
-        ballRows: loaded.ballRows,
-        players: loaded.players,
+        match: viewData.match,
+        inningsRows: viewData.inningsRows,
+        ballRows: viewData.ballRows,
+        players: viewData.players,
       });
-      return { ok: true as const, snapshot, playerMap: indexPlayers(loaded.players) };
+      return { ok: true as const, snapshot, playerMap: indexPlayers(viewData.players) };
     } catch (err) {
       console.error("Score rebuild failed:", err);
       return { ok: false as const, message: friendlyError(err, SCORE_LOAD_ERROR) };
     }
-  }, [loaded]);
+  }, [viewData]);
 
   const needsOpeners = Boolean(
-    loaded &&
+    viewData &&
       built?.ok &&
       !built.snapshot.first &&
-      loaded.match.status !== "abandoned"
+      viewData.match.status !== "abandoned"
   );
 
   useEffect(() => {
@@ -474,6 +678,14 @@ export function MatchLive({ matchId }: { matchId: string }) {
     setBusy(true);
     setError(null);
     try {
+      if (pendingRef.current.length > 0) {
+        // Saved taps go first; the queue reloads the real score when it is done.
+        await flushQueue();
+        if (aliveRef.current && pendingRef.current.length > 0 && isOnlineNow()) {
+          setError("We couldn't sync the saved balls yet. We'll keep trying.");
+        }
+        return;
+      }
       const ok = await reconcile();
       if (!ok && aliveRef.current) {
         setError("We couldn't refresh the score. Check your connection and try again.");
@@ -484,7 +696,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
     }
   }
 
-  if (loading || needsOpeners) {
+  if ((loading && !loaded) || needsOpeners) {
     return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading match…</p>;
   }
 
@@ -502,7 +714,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
     );
   }
 
-  if (!loaded || !built) {
+  if (!viewData || !built) {
     return (
       <div className="mx-auto max-w-lg space-y-5 py-8 text-center">
         <p role="alert" className="alert-error text-left">
@@ -532,7 +744,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
     );
   }
 
-  const { match, players } = loaded;
+  const { match, players } = viewData;
   const snap = built.snapshot;
   const first = snap.first;
   const second = snap.second;
@@ -572,6 +784,27 @@ export function MatchLive({ matchId }: { matchId: string }) {
   const resultView = Boolean(second && second.state.endReason !== null);
   const breakView = !second && (match.status === "break" || first.state.endReason !== null);
 
+  // Taps saved on this phone that have not reached the server yet.
+  const waitingCount = pending.length;
+  const syncText =
+    waitingCount > 0
+      ? !online
+        ? `Offline — ${plural(waitingCount, "saved tap")} on this phone. Will sync when the internet returns.`
+        : syncing
+          ? `Syncing ${plural(waitingCount, "saved tap")}…`
+          : `${plural(waitingCount, "saved tap")} waiting to sync…`
+      : online
+        ? null
+        : "Offline — you can keep scoring. Everything will sync when the internet returns.";
+  const syncBanner = syncText ? (
+    <p
+      role="status"
+      className="rounded-2xl bg-[#d4a84b]/15 px-4 py-3 text-sm font-semibold text-[#f5efdf] ring-1 ring-[#d4a84b]/40"
+    >
+      {syncText}
+    </p>
+  ) : null;
+
   /* ---------------- actions ---------------- */
 
   async function recordBall(input: BallInput) {
@@ -596,97 +829,165 @@ export function MatchLive({ matchId }: { matchId: string }) {
       return;
     }
 
+    const payload = plan.payload;
+    // The row this ball will become, so the score moves at once even offline.
+    const nameOf = (mpId: string | null) => (mpId ? playerMap.get(mpId)?.name ?? null : null);
+    const idOf = (mpId: string | null) => (mpId ? playerMap.get(mpId)?.playerId ?? null : null);
+    const legalBefore = active.balls.filter((ball) => ball.is_legal_ball).length;
+    const optimisticBall: BallRow = {
+      id: payload.id,
+      match_id: matchId,
+      innings,
+      ball_seq: payload.ball_seq,
+      over_no: Math.floor(legalBefore / 6),
+      ball_in_over: legalBefore % 6,
+      batter_id: idOf(payload.batter_mp_id),
+      batter_name: nameOf(payload.batter_mp_id),
+      non_striker_id: idOf(payload.non_striker_mp_id),
+      non_striker_name: nameOf(payload.non_striker_mp_id),
+      bowler_id: idOf(payload.bowler_mp_id),
+      bowler_name: nameOf(payload.bowler_mp_id),
+      runs: payload.runs,
+      extra_type: payload.extra_type,
+      extra_runs: payload.extra_runs,
+      is_legal_ball: payload.extra_type !== "wide" && payload.extra_type !== "no_ball",
+      is_wicket: payload.is_wicket,
+      wicket_type: payload.wicket_type,
+      fielder_id: idOf(payload.fielder_mp_id),
+      fielder_name: nameOf(payload.fielder_mp_id),
+      out_batter_id: idOf(payload.out_batter_mp_id),
+      out_batter_name: nameOf(payload.out_batter_mp_id),
+      batter_mp_id: payload.batter_mp_id,
+      non_striker_mp_id: payload.non_striker_mp_id,
+      bowler_mp_id: payload.bowler_mp_id,
+      fielder_mp_id: payload.fielder_mp_id,
+      out_batter_mp_id: payload.out_batter_mp_id,
+    };
+    const nextTrio = trioOf(plan.nextState);
+    const optimisticInnings: InningsRow = {
+      ...active.row,
+      striker_mp_id: nextTrio.striker_mp_id,
+      non_striker_mp_id: nextTrio.non_striker_mp_id,
+      bowler_mp_id: nextTrio.bowler_mp_id,
+    };
+    const action: PendingBall = {
+      kind: "ball",
+      rpc: {
+        p_match_id: matchId,
+        p_innings: innings,
+        p_ball: payload,
+        p_next: nextTrio,
+        p_next_status: plan.nextStatus,
+      },
+      optimistic: { ball: optimisticBall, innings: optimisticInnings, status: plan.nextStatus },
+    };
+
     busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const { data, error: rpcError } = await withTimeout(
-        supabase.rpc("record_match_ball", {
-          p_match_id: matchId,
-          p_innings: innings,
-          p_ball: plan.payload,
-          p_next: trioOf(plan.nextState),
-          p_next_status: plan.nextStatus,
-        })
-      );
-      if (rpcError) {
-        await reconcile();
-        if (aliveRef.current) {
-          setError(
-            friendlyError(rpcError, "Couldn't save that ball. Check your connection and try again.")
-          );
+      if (pendingRef.current.length === 0 && isOnlineNow()) {
+        const supabase = createClient();
+        let response: { data: unknown; error: unknown } | null = null;
+        try {
+          const res = await withTimeout(supabase.rpc("record_match_ball", action.rpc), RPC_TIMEOUT);
+          response = { data: res.data, error: res.error };
+        } catch (err) {
+          console.error("Record ball failed:", err);
         }
-        return;
+        if (response && !response.error) {
+          const result = response.data as RecordResult;
+          const base = loadedRef.current;
+          if (base && aliveRef.current) {
+            commitLoaded({
+              ...base,
+              match: { ...base.match, status: result.status },
+              inningsRows: replaceInnings(base.inningsRows, result.innings),
+              ballRows: [...base.ballRows.filter((b) => b.id !== result.ball.id), result.ball],
+            });
+          }
+          setPanel(null);
+          return;
+        }
+        if (response && errorCode(response.error)) {
+          // The server refused the ball, so it never happened. Reload the real score.
+          await reconcile();
+          if (aliveRef.current) {
+            setError(
+              friendlyError(response.error, "Couldn't save that ball. Check your connection and try again.")
+            );
+          }
+          return;
+        }
+        // Network trouble: keep the ball on this phone and send it later.
+        if (aliveRef.current) setOnline(false);
       }
-      const result = data as RecordResult;
-      if (!aliveRef.current) return;
-      setLoaded((prev) =>
-        prev
-          ? {
-              ...prev,
-              match: { ...prev.match, status: result.status },
-              inningsRows: replaceInnings(prev.inningsRows, result.innings),
-              ballRows: [...prev.ballRows.filter((b) => b.id !== result.ball.id), result.ball],
-            }
-          : prev
-      );
+      // Saved on this phone; it goes to the server in order.
+      commitPending([...pendingRef.current, action]);
       setPanel(null);
-    } catch (err) {
-      console.error("Record ball failed:", err);
-      await reconcile();
-      if (aliveRef.current) {
-        setError(
-          friendlyError(err, "Couldn't save that ball. Check your connection and try again.")
-        );
-      }
     } finally {
       busyRef.current = false;
       if (aliveRef.current) setBusy(false);
+      if (pendingRef.current.length > 0 && isOnlineNow()) void flushQueue();
     }
   }
 
   async function setNextPlayer(role: "striker" | "non_striker" | "bowler", mpId: string) {
     if (busyRef.current) return;
+    const optimisticInnings: InningsRow = {
+      ...active.row,
+      ...(role === "striker"
+        ? { striker_mp_id: mpId }
+        : role === "non_striker"
+          ? { non_striker_mp_id: mpId }
+          : { bowler_mp_id: mpId }),
+    };
+    const action: PendingNextPlayer = {
+      kind: "next_player",
+      rpc: { p_match_id: matchId, p_innings: innings, p_role: role, p_mp_id: mpId },
+      optimistic: { innings: optimisticInnings },
+    };
+
     busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const { data, error: rpcError } = await withTimeout(
-        supabase.rpc("set_match_next_player", {
-          p_match_id: matchId,
-          p_innings: innings,
-          p_role: role,
-          p_mp_id: mpId,
-        })
-      );
-      if (rpcError) {
-        await reconcile();
-        if (aliveRef.current) {
-          setError(
-            friendlyError(rpcError, "Couldn't save that choice. Check your connection and try again.")
+      if (pendingRef.current.length === 0 && isOnlineNow()) {
+        const supabase = createClient();
+        let response: { data: unknown; error: unknown } | null = null;
+        try {
+          const res = await withTimeout(
+            supabase.rpc("set_match_next_player", action.rpc),
+            RPC_TIMEOUT
           );
+          response = { data: res.data, error: res.error };
+        } catch (err) {
+          console.error("Next player failed:", err);
         }
-        return;
+        if (response && !response.error) {
+          const row = response.data as InningsRow | null;
+          const base = loadedRef.current;
+          if (row && base && aliveRef.current) {
+            commitLoaded({ ...base, inningsRows: replaceInnings(base.inningsRows, row) });
+          }
+          return;
+        }
+        if (response && errorCode(response.error)) {
+          await reconcile();
+          if (aliveRef.current) {
+            setError(
+              friendlyError(response.error, "Couldn't save that choice. Check your connection and try again.")
+            );
+          }
+          return;
+        }
+        if (aliveRef.current) setOnline(false);
       }
-      if (data && aliveRef.current) {
-        const row = data as InningsRow;
-        setLoaded((prev) =>
-          prev ? { ...prev, inningsRows: replaceInnings(prev.inningsRows, row) } : prev
-        );
-      }
-    } catch (err) {
-      console.error("Next player failed:", err);
-      await reconcile();
-      if (aliveRef.current) {
-        setError(
-          friendlyError(err, "Couldn't save that choice. Check your connection and try again.")
-        );
-      }
+      commitPending([...pendingRef.current, action]);
     } finally {
       busyRef.current = false;
       if (aliveRef.current) setBusy(false);
+      if (pendingRef.current.length > 0 && isOnlineNow()) void flushQueue();
     }
   }
 
@@ -716,51 +1017,66 @@ export function MatchLive({ matchId }: { matchId: string }) {
       return;
     }
 
+    const nextTrio = trioOf(nextState);
+    const lastBall = active.balls[active.balls.length - 1];
+    const action: PendingUndo = {
+      kind: "undo",
+      rpc: { p_match_id: matchId, p_innings: innings, p_next: nextTrio },
+      optimistic: {
+        removed_ball_id: lastBall ? lastBall.id : null,
+        innings: {
+          ...active.row,
+          striker_mp_id: nextTrio.striker_mp_id,
+          non_striker_mp_id: nextTrio.non_striker_mp_id,
+          bowler_mp_id: nextTrio.bowler_mp_id,
+        },
+        status: innings === 2 ? "innings_2" : "innings_1",
+      },
+    };
+
     busyRef.current = true;
     setBusy(true);
     setError(null);
     setPanel(null);
     try {
-      const supabase = createClient();
-      const { data, error: rpcError } = await withTimeout(
-        supabase.rpc("undo_last_ball", {
-          p_match_id: matchId,
-          p_innings: innings,
-          p_next: trioOf(nextState),
-        })
-      );
-      if (rpcError) {
-        await reconcile();
-        if (aliveRef.current) {
-          setError(
-            friendlyError(rpcError, "Couldn't undo the last ball. Check your connection and try again.")
-          );
+      if (pendingRef.current.length === 0 && isOnlineNow()) {
+        const supabase = createClient();
+        let response: { data: unknown; error: unknown } | null = null;
+        try {
+          const res = await withTimeout(supabase.rpc("undo_last_ball", action.rpc), RPC_TIMEOUT);
+          response = { data: res.data, error: res.error };
+        } catch (err) {
+          console.error("Undo failed:", err);
         }
-        return;
+        if (response && !response.error) {
+          const result = response.data as UndoResult;
+          const base = loadedRef.current;
+          if (base && aliveRef.current) {
+            commitLoaded({
+              ...base,
+              match: { ...base.match, status: result.status },
+              inningsRows: replaceInnings(base.inningsRows, result.innings),
+              ballRows: base.ballRows.filter((b) => b.id !== result.removed_ball_id),
+            });
+          }
+          return;
+        }
+        if (response && errorCode(response.error)) {
+          await reconcile();
+          if (aliveRef.current) {
+            setError(
+              friendlyError(response.error, "Couldn't undo the last ball. Check your connection and try again.")
+            );
+          }
+          return;
+        }
+        if (aliveRef.current) setOnline(false);
       }
-      const result = data as UndoResult;
-      if (!aliveRef.current) return;
-      setLoaded((prev) =>
-        prev
-          ? {
-              ...prev,
-              match: { ...prev.match, status: result.status },
-              inningsRows: replaceInnings(prev.inningsRows, result.innings),
-              ballRows: prev.ballRows.filter((b) => b.id !== result.removed_ball_id),
-            }
-          : prev
-      );
-    } catch (err) {
-      console.error("Undo failed:", err);
-      await reconcile();
-      if (aliveRef.current) {
-        setError(
-          friendlyError(err, "Couldn't undo the last ball. Check your connection and try again.")
-        );
-      }
+      commitPending([...pendingRef.current, action]);
     } finally {
       busyRef.current = false;
       if (aliveRef.current) setBusy(false);
+      if (pendingRef.current.length > 0 && isOnlineNow()) void flushQueue();
     }
   }
 
@@ -796,6 +1112,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
           </h1>
         </div>
         <MatchSteps current={5} />
+        {syncBanner}
         {error && (
           <p role="alert" className="alert-error">
             {error}
@@ -869,6 +1186,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
           </h1>
         </div>
         <MatchSteps current={5} />
+        {syncBanner}
         {error && (
           <p role="alert" className="alert-error">
             {error}
@@ -954,8 +1272,6 @@ export function MatchLive({ matchId }: { matchId: string }) {
   const extraButtons: { panel: Panel; label: string; sub?: string }[] = [
     { panel: { kind: "wide" }, label: "Wide", sub: "re-bowled" },
     { panel: { kind: "no_ball" }, label: "No Ball", sub: "re-bowled" },
-    { panel: { kind: "bye" }, label: "Bye" },
-    { panel: { kind: "leg_bye" }, label: "Leg Bye" },
   ];
 
   function closePanel() {
@@ -989,15 +1305,22 @@ export function MatchLive({ matchId }: { matchId: string }) {
             {match.team_a_name} vs {match.team_b_name}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => void refreshScore()}
-          disabled={busy}
-          className="btn-ghost min-h-12 px-4 text-sm"
-        >
-          Refresh
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/match/${matchId}`} className="btn-ghost min-h-12 px-4 text-sm">
+            Watch live
+          </Link>
+          <button
+            type="button"
+            onClick={() => void refreshScore()}
+            disabled={busy}
+            className="btn-ghost min-h-12 px-4 text-sm"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
+
+      {syncBanner}
 
       {error && (
         <p role="alert" className="alert-error">
@@ -1098,7 +1421,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2">
             {extraButtons.map((item) => (
               <button
                 key={item.label}
@@ -1208,34 +1531,6 @@ export function MatchLive({ matchId }: { matchId: string }) {
                 />
               ))}
             </div>
-          </div>
-        </PanelShell>
-      )}
-
-      {(panel?.kind === "bye" || panel?.kind === "leg_bye") && ready && (
-        <PanelShell
-          title={panel.kind === "bye" ? "Bye" : "Leg bye"}
-          hint="The ball is legal and the batters ran. Pick how many runs were run."
-          onCancel={closePanel}
-          busy={busy}
-        >
-          <div className="grid grid-cols-4 gap-2">
-            {[1, 2, 3, 4].map((runs) => (
-              <ChoiceButton
-                key={runs}
-                label={String(runs)}
-                sub={plural(runs, "run")}
-                disabled={busy}
-                onClick={() =>
-                  void recordBall({
-                    runs: 0,
-                    extraType: panel.kind === "bye" ? "bye" : "leg_bye",
-                    extraRuns: runs,
-                    wicket: null,
-                  })
-                }
-              />
-            ))}
           </div>
         </PanelShell>
       )}

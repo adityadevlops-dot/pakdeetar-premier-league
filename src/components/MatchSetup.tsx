@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { MatchSteps, type MatchStep } from "@/components/MatchSteps";
 import { NumberStepper } from "@/components/NumberStepper";
 import { Select, type SelectOption } from "@/components/Select";
-import { ensureScorerUser, getCurrentUser, isAdminUser } from "@/lib/auth";
+import { ensureScorerUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { isBeforeToss, type Match } from "@/lib/matches";
 import { createClient, withTimeout } from "@/lib/supabase/client";
@@ -118,7 +118,7 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
     (async () => {
       try {
         const supabase = createClient();
-        const user = await getCurrentUser(supabase);
+        await ensureScorerUser(supabase);
         const { data, error: loadError } = await withTimeout(
           supabase.from("matches").select("*").eq("id", matchId).maybeSingle()
         );
@@ -129,11 +129,6 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
           return;
         }
         const match = data as Match;
-        const admin = await isAdminUser(supabase, user);
-        if (!user || (match.scorer_id !== user.id && !admin)) {
-          setFatal("This match was started on another device. Only the phone that started it can change its settings.");
-          return;
-        }
         if (!isBeforeToss(match)) {
           setLockedMatch(match);
           return;
