@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MatchSteps } from "@/components/MatchSteps";
+import { MatchSteps, type MatchStep } from "@/components/MatchSteps";
 import { NumberStepper } from "@/components/NumberStepper";
 import { Select, type SelectOption } from "@/components/Select";
 import { ensureScorerUser, getCurrentUser, isAdminUser } from "@/lib/auth";
@@ -257,21 +257,35 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
   }
 
   if (lockedMatch) {
+    const beforeScoring = lockedMatch.status === "setup" || lockedMatch.status === "toss";
+    const step: MatchStep = !lockedMatch.toss_winner
+      ? 2
+      : lockedMatch.status === "toss"
+        ? 3
+        : 5;
     return (
       <div className="mx-auto max-w-lg space-y-5 py-8 text-center">
-        <MatchSteps current={lockedMatch.toss_winner ? 3 : 2} />
+        <MatchSteps current={step} />
         <h1 className="h-gold text-3xl">Match settings are locked</h1>
         <p className="text-lg text-[#f5efdf]/80">
           {lockedMatch.team_a_name} vs {lockedMatch.team_b_name} has already moved on, so its
           teams, overs and rules can&apos;t be changed.
         </p>
         <div className="flex flex-col gap-3">
-          <Link href={`/match/${lockedMatch.id}/players`} className="btn-primary w-full">
-            View line-ups
-          </Link>
-          {lockedMatch.toss_winner && (
-            <Link href={`/match/${lockedMatch.id}/toss`} className="btn-ghost w-full">
-              View toss
+          {beforeScoring ? (
+            <>
+              <Link href={`/match/${lockedMatch.id}/players`} className="btn-primary w-full">
+                View line-ups
+              </Link>
+              {lockedMatch.toss_winner && (
+                <Link href={`/match/${lockedMatch.id}/toss`} className="btn-ghost w-full">
+                  View toss
+                </Link>
+              )}
+            </>
+          ) : (
+            <Link href={`/match/${lockedMatch.id}/live`} className="btn-primary w-full">
+              Continue match
             </Link>
           )}
           <Link href="/" className="btn-ghost w-full">Back to Home</Link>

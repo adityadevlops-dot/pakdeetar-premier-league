@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
@@ -44,6 +45,8 @@ export function MatchToss({ matchId }: { matchId: string }) {
   const [loading, setLoading] = useState(true);
   const [fatal, setFatal] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +70,9 @@ export function MatchToss({ matchId }: { matchId: string }) {
           return;
         }
         if (loadedMatch.status !== "setup" && loadedMatch.status !== "toss") {
-          setFatal("This match has already moved past the toss.");
+          // The toss is done and the match has moved on to openers / scoring.
+          setRedirecting(true);
+          router.replace(`/match/${loadedMatch.id}/live`);
           return;
         }
 
@@ -123,7 +128,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [matchId]);
+  }, [matchId, router]);
 
   /**
    * True 50–50 draw from the browser's secure random generator.
@@ -236,7 +241,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
     }
   }
 
-  if (loading) {
+  if (loading || redirecting) {
     return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading toss…</p>;
   }
 
@@ -522,8 +527,10 @@ export function MatchToss({ matchId }: { matchId: string }) {
             </div>
           </dl>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href="/" className="btn-primary flex-1">Back to Home</Link>
-            <Link href="/match/new" className="btn-ghost flex-1">Start another match</Link>
+            <Link href={`/match/${match.id}/openers`} className="btn-primary flex-1">
+              Choose openers
+            </Link>
+            <Link href="/" className="btn-ghost flex-1">Back to Home</Link>
           </div>
         </section>
       )}

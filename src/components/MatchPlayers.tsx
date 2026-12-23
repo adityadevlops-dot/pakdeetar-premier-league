@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MatchSteps } from "@/components/MatchSteps";
+import { MatchSteps, type MatchStep } from "@/components/MatchSteps";
 import { NumberStepper } from "@/components/NumberStepper";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
@@ -160,18 +160,26 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
 
   if (!editable) {
     const done = match.toss_done;
+    const beforeScoring = match.status === "setup" || match.status === "toss";
+    const step: MatchStep = beforeScoring ? 3 : 5;
     return (
       <div className="mx-auto max-w-lg space-y-5 py-8 text-center">
-        <MatchSteps current={3} />
+        <MatchSteps current={step} />
         <h1 className="h-gold text-3xl">Line-ups are locked</h1>
         <p className="text-lg text-[#f5efdf]/80">
           The teams for {match.team_a_name} vs {match.team_b_name} can&apos;t be changed now
           that the toss has started.
         </p>
         <div className="flex flex-col gap-3">
-          <Link href={`/match/${match.id}/toss`} className="btn-primary w-full">
-            {done ? "View toss result" : "Go to Toss"}
-          </Link>
+          {beforeScoring ? (
+            <Link href={`/match/${match.id}/toss`} className="btn-primary w-full">
+              {done ? "View toss result" : "Go to Toss"}
+            </Link>
+          ) : (
+            <Link href={`/match/${match.id}/live`} className="btn-primary w-full">
+              Continue match
+            </Link>
+          )}
           <Link href="/" className="btn-ghost w-full">Back to Home</Link>
         </div>
       </div>

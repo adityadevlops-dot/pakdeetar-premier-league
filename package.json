@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test src/lib/scoring/engine.test.mjs src/lib/scoring/live.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
