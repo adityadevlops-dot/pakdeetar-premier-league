@@ -1,13 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Select, type SelectOption } from "@/components/Select";
 import { createClient, withTimeout } from "@/lib/supabase/client";
-import type { BattingHand, Player, PlayerRole } from "@/lib/players";
+import {
+  initialsOf,
+  type BattingHand,
+  type Player,
+  type PlayerRole,
+} from "@/lib/players";
 
-const selectClass =
-  "min-h-14 w-full rounded-xl bg-[#06231b] px-3 text-lg text-[#f5efdf] ring-1 ring-white/20 outline-none focus:ring-2 focus:ring-[#d4a84b]";
-const inputClass =
-  "min-h-14 w-full rounded-xl bg-[#06231b] px-4 text-lg text-[#f5efdf] ring-1 ring-white/20 outline-none focus:ring-2 focus:ring-[#d4a84b]";
+const ROLE_OPTIONS: readonly SelectOption<PlayerRole>[] = [
+  { value: "batsman", label: "Batsman" },
+  { value: "bowler", label: "Bowler" },
+  { value: "all-rounder", label: "All-rounder" },
+  { value: "wicketkeeper", label: "Wicketkeeper" },
+];
+
+const HAND_OPTIONS: readonly SelectOption<BattingHand>[] = [
+  { value: "right", label: "Right-hand bat" },
+  { value: "left", label: "Left-hand bat" },
+];
+
+/** Browsers can display these; SVG is excluded on purpose (scripts inside SVG). */
+const PHOTO_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export function PlayerForm({
   player,
@@ -25,8 +48,62 @@ export function PlayerForm({
   );
   const [bowlingStyle, setBowlingStyle] = useState(player?.bowling_style ?? "");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(
+    player?.photo_url ?? null
+  );
+  const [removePhoto, setRemovePhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const objectUrlRef = useRef<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Free the temporary browser preview when the form closes.
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    };
+  }, []);
+
+  function releaseObjectUrl() {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+  }
+
+  function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!PHOTO_TYPES[file.type]) {
+      setError("Please choose a JPG, PNG, WebP, GIF or AVIF image.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setError("That photo is larger than 5 MB. Please choose a smaller image.");
+      e.target.value = "";
+      return;
+    }
+
+    releaseObjectUrl();
+    const url = URL.createObjectURL(file);
+    objectUrlRef.current = url;
+    setPreviewUrl(url);
+    setPhotoFile(file);
+    setRemovePhoto(false);
+    setError(null);
+  }
+
+  function clearPhoto() {
+    releaseObjectUrl();
+    setPreviewUrl(null);
+    setPhotoFile(null);
+    setRemovePhoto(true);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setError(null);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -39,22 +116,25 @@ export function PlayerForm({
     try {
       const supabase = createClient();
 
-      let photoUrl = player?.photo_url ?? null;
+      // Keep existing photo unless a new one is chosen or it was removed.
+      let photoUrl = removePhoto ? null : (player?.photo_url ?? null);
+
       if (photoFile) {
-        const ext =
-          photoFile.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") ||
-          "jpg";
+        const ext = PHOTO_TYPES[photoFile.type] ?? "jpg";
         const path = `${crypto.randomUUID()}.${ext}`;
         const { error: uploadError } = await withTimeout(
           supabase.storage
             .from("player-photos")
             .upload(path, photoFile, {
               contentType: photoFile.type,
+              cacheControl: "31536000",
               upsert: false,
             })
         );
         if (uploadError) {
-          setError(`Photo upload failed: ${uploadError.message}`);
+          setError(
+            `Photo upload failed: ${uploadError.message}. Check that the player-photos bucket exists and you are logged in as the super admin.`
+          );
           return;
         }
         photoUrl = supabase.storage
@@ -78,7 +158,7 @@ export function PlayerForm({
 
       if (dbError) {
         setError(
-          `${dbError.message} — if this says permission denied (403) or 401, you are not logged in as the super admin, or the Supabase keys in Vercel are wrong. Log out, log in again at /admin/login, then retry.`
+          `${dbError.message} — if this says permission denied (403) or 401, you are not logged in as the super admin. Log out, log in again at /admin/login, then retry.`
         );
         return;
       }
@@ -92,31 +172,92 @@ export function PlayerForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      {/* Photo / DP — placed first so it is easy to find */}
+      <div>
+        <span className="mb-2 block font-bold">
+          Player photo (DP){" "}
+          <span className="font-normal text-[#f5efdf]/60">— optional</span>
+        </span>
+        <div className="photo-picker">
+          <div className="photo-preview">
+            {previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- local blob preview
+              <img src={previewUrl} alt="Player photo preview" />
+            ) : (
+              <span aria-hidden="true">{initialsOf(name || "New Player")}</span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap gap-2">
+              <label htmlFor="p-photo" className="btn-ghost">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="mr-2"
+                >
+                  <path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Z" />
+                  <circle cx="12" cy="13" r="3.2" />
+                </svg>
+                {previewUrl ? "Change photo" : "Upload photo"}
+              </label>
+              {previewUrl && (
+                <button type="button" onClick={clearPhoto} className="btn-ghost photo-remove">
+                  Remove
+                </button>
+              )}
+            </div>
+            <p className="mt-2 text-sm text-[#f5efdf]/70">
+              {photoFile
+                ? `Selected: ${photoFile.name}`
+                : "JPG, PNG or WebP, up to 5 MB. Square photos look best. No photo? Initials are shown instead."}
+            </p>
+          </div>
+        </div>
+        <input
+          ref={fileInputRef}
+          id="p-photo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+          aria-label="Choose player photo"
+          onChange={onPickPhoto}
+          className="sr-only"
+        />
+      </div>
+
       <div>
         <label htmlFor="p-name" className="mb-1 block font-bold">Name *</label>
         <input
           id="p-name" required value={name}
           onChange={(e) => setName(e.target.value)}
-          className={inputClass} autoComplete="off"
+          className="input" autoComplete="off"
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="p-role" className="mb-1 block font-bold">Role</label>
-          <select id="p-role" value={role} onChange={(e) => setRole(e.target.value as PlayerRole)} className={selectClass}>
-            <option value="batsman">Batsman</option>
-            <option value="bowler">Bowler</option>
-            <option value="all-rounder">All-rounder</option>
-            <option value="wicketkeeper">Wicketkeeper</option>
-          </select>
+          <Select
+            id="p-role"
+            value={role}
+            options={ROLE_OPTIONS}
+            onChange={setRole}
+          />
         </div>
         <div>
           <label htmlFor="p-hand" className="mb-1 block font-bold">Batting hand</label>
-          <select id="p-hand" value={battingHand} onChange={(e) => setBattingHand(e.target.value as BattingHand)} className={selectClass}>
-            <option value="right">Right</option>
-            <option value="left">Left</option>
-          </select>
+          <Select
+            id="p-hand"
+            value={battingHand}
+            options={HAND_OPTIONS}
+            onChange={setBattingHand}
+          />
         </div>
       </div>
 
@@ -126,37 +267,25 @@ export function PlayerForm({
           id="p-bowl" value={bowlingStyle}
           onChange={(e) => setBowlingStyle(e.target.value)}
           placeholder="e.g. Right-arm medium, Off-spin"
-          className={inputClass} autoComplete="off"
+          className="input" autoComplete="off"
         />
-      </div>
-
-      <div>
-        <label htmlFor="p-photo" className="mb-1 block font-bold">Photo (optional)</label>
-        <input
-          id="p-photo" type="file" accept="image/*"
-          onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-          className="w-full text-[#f5efdf] file:mr-3 file:min-h-12 file:rounded-lg file:bg-[#d4a84b] file:px-4 file:font-bold file:text-[#06231b]"
-        />
-        <p className="mt-1 text-sm text-[#f5efdf]/70">
-          No photo? Initials are shown instead.
-        </p>
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-900/60 p-3 font-semibold">{error}</p>
+        <p role="alert" className="alert-error">{error}</p>
       )}
 
       <div className="flex flex-wrap gap-3">
         <button
           type="submit" disabled={busy}
-          className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-[#d4a84b] px-6 text-lg font-bold text-[#06231b] disabled:opacity-60"
+          className="btn-primary flex-1"
         >
           {busy ? "Saving…" : player ? "Save changes" : "Add player"}
         </button>
         {onCancel && (
           <button
             type="button" onClick={onCancel}
-            className="flex min-h-14 items-center justify-center rounded-xl bg-white/10 px-6 text-lg font-bold text-[#f5efdf] ring-1 ring-white/20"
+            className="btn-ghost"
           >
             Cancel
           </button>
