@@ -74,14 +74,11 @@ export default function AdminLoginPage() {
           width={96}
           height={106}
         />
-        <h1 className="text-3xl font-extrabold text-[#d4a84b]">Admin Login</h1>
+        <h1 className="h-gold text-3xl">Admin Login</h1>
         <p className="text-[#f5efdf]/80">Super admin only. Scorers never log in here.</p>
       </div>
 
-      <form
-        onSubmit={onSubmit}
-        className="space-y-4 rounded-2xl bg-[#0b3226] p-5 ring-1 ring-white/10"
-      >
+      <form onSubmit={onSubmit} className="card space-y-4 p-5">
         <div>
           <label htmlFor="email" className="mb-1 block font-bold">
             Email
@@ -93,7 +90,7 @@ export default function AdminLoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="min-h-14 w-full rounded-xl bg-[#06231b] px-4 text-lg text-[#f5efdf] ring-1 ring-white/20 outline-none focus:ring-2 focus:ring-[#d4a84b]"
+            className="input"
           />
         </div>
         <div>
@@ -107,22 +104,18 @@ export default function AdminLoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="min-h-14 w-full rounded-xl bg-[#06231b] px-4 text-lg text-[#f5efdf] ring-1 ring-white/20 outline-none focus:ring-2 focus:ring-[#d4a84b]"
+            className="input"
           />
         </div>
 
         {error && (
-          <p role="alert" className="rounded-xl bg-red-900/60 p-3 font-semibold">
+          <p role="alert" className="alert-error">
             {error}
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="flex min-h-14 w-full items-center justify-center rounded-xl bg-[#d4a84b] px-6 text-lg font-bold text-[#06231b] disabled:opacity-60"
-        >
-          {busy ? "Signing in…" : "Sign in as Admin"}
+        <button type="submit" disabled={busy} className="btn-primary w-full">
+          {busy ? "Signing in… (max 12s)" : "Sign in as Admin"}
         </button>
       </form>
     </div>

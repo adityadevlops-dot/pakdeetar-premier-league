@@ -20,7 +20,7 @@ export function createClient(): SupabaseClient {
 export async function withTimeout<T>(
   // Supabase builders are thenable but not real Promises — accept both.
   promise: PromiseLike<T>,
-  ms = 15000
+  ms = 12000
 ): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -28,7 +28,7 @@ export async function withTimeout<T>(
       () =>
         reject(
           new Error(
-            "Request timed out after 15 seconds. Check your internet, and check the Supabase keys in Vercel (they must be the full Publishable key + Project URL), then Redeploy."
+            "Request timed out after 12 seconds. This usually means the Supabase key in Vercel is wrong or cut short. Fix: Vercel → Settings → Environment Variables → NEXT_PUBLIC_SUPABASE_ANON_KEY must be the FULL Publishable key copied from Supabase (starts sb_publishable_), and NEXT_PUBLIC_SUPABASE_URL must be https://ktawetubrtbcubnzomlc.supabase.co — then Deployments → Redeploy."
           )
         ),
       ms

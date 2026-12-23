@@ -1,25 +1,126 @@
 @import "tailwindcss";
 
-/* Pakdeetar Premier League — deep green + gold (PRD §8), matched to the crest.
-   Layered dark theme; buttons >=56px, large text, high contrast. */
+/* ============================================================
+   PAKDEETAR PREMIER LEAGUE — GLOBAL THEME (edit ONLY here)
+   ------------------------------------------------------------
+   Change a value ONCE here and the whole site updates:
+   colours, fonts, button sizes, radius, shadows.
+   Components use these tokens (bg-pitch, text-gold, …)
+   or the CSS classes below (.btn-primary, .input, .card).
+   Deep green + gold matched to the crest (PRD §8).
+   ============================================================ */
 @theme inline {
-  --color-pitch: #06231b;
-  --color-pitch-2: #0b3226;
-  --color-pitch-3: #114232;
-  --color-gold: #d4a84b;
-  --color-gold-2: #b8893a;
-  --color-cream: #f5efdf;
-  --color-navy: #0b1d3a;
+  /* Colours */
+  --color-pitch: #06231b;        /* page background (deepest green) */
+  --color-pitch-2: #0b3226;      /* cards / panels */
+  --color-pitch-3: #114232;      /* hover / raised */
+  --color-header: #04150f;       /* header/footer bar */
+  --color-gold: #d4a84b;         /* primary accent (logo gold) */
+  --color-gold-2: #b8893a;       /* gold pressed/hover */
+  --color-cream: #f5efdf;        /* main text on dark */
+  --color-navy: #0b1d3a;         /* crest navy, avatars */
+  --color-danger: #991b1b;       /* delete / errors */
+  --color-danger-bg: #450a0a;    /* error banner background */
+
+  /* Fonts (set in layout.tsx via next/font) */
   --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Sizes — PRD §8: buttons at least 56px, large text */
+  --btn-height: 3.5rem;          /* 56px */
+  --btn-radius: 0.75rem;
+  --card-radius: 1rem;
+  --input-radius: 0.75rem;
+  --shadow-card: 0 10px 30px rgb(0 0 0 / 0.35);
 }
 
 html {
-  background: #06231b;
+  background: var(--color-pitch);
 }
 
 body {
-  background: #06231b;
-  color: #f5efdf;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--color-pitch);
+  color: var(--color-cream);
+  font-family: var(--font-sans), system-ui, sans-serif;
   min-height: 100dvh;
 }
+
+/* ---------- Shared components (use these classes in JSX) ---------- */
+
+/* Primary gold button — min 56px high (PRD §8) */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-height);
+  padding: 0 1.5rem;
+  border-radius: var(--btn-radius);
+  background: var(--color-gold);
+  color: var(--color-pitch);
+  font-weight: 700;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+.btn-primary:hover:not(:disabled) { background: var(--color-gold-2); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Secondary / ghost button */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-height);
+  padding: 0 1.25rem;
+  border-radius: var(--btn-radius);
+  background: rgb(255 255 255 / 0.1);
+  color: var(--color-cream);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  cursor: pointer;
+}
+
+/* Destructive button */
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-height);
+  padding: 0 1.25rem;
+  border-radius: var(--btn-radius);
+  background: var(--color-danger);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Text inputs & selects */
+.input {
+  width: 100%;
+  min-height: var(--btn-height);
+  padding: 0 1rem;
+  border-radius: var(--input-radius);
+  background: var(--color-pitch);
+  color: var(--color-cream);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  outline: none;
+  font-size: 1.125rem;
+}
+.input:focus { box-shadow: inset 0 0 0 2px var(--color-gold); }
+
+/* Cards / panels */
+.card {
+  background: var(--color-pitch-2);
+  border-radius: var(--card-radius);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), var(--shadow-card);
+}
+
+/* Error banner */
+.alert-error {
+  border-radius: var(--card-radius);
+  background: var(--color-danger-bg);
+  padding: 1rem;
+  font-weight: 600;
+}
+
+/* Headings */
+.h-gold { color: var(--color-gold); font-weight: 800; }
