@@ -261,6 +261,12 @@ exception when duplicate_object then null; end $$;
 insert into storage.buckets (id, name, public)
 values ('player-photos', 'player-photos', true)
 on conflict (id) do nothing;
+-- Server-side limits (match the Add Player form): max 5 MB, real image types only.
+-- SVG is intentionally excluded because it can carry scripts.
+update storage.buckets
+set file_size_limit = 5242880,
+    allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','image/avif']
+where id = 'player-photos';
 
 drop policy if exists player_photos_read on storage.objects;
 create policy player_photos_read on storage.objects for select
