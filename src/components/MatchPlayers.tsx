@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
+import { NumberStepper } from "@/components/NumberStepper";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
@@ -33,8 +34,12 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
   const [fatal, setFatal] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [savingSize, setSavingSize] = useState(false);
   const [search, setSearch] = useState("");
   const [guestName, setGuestName] = useState("");
+
+  /** True while any save is in flight; all picker buttons wait for it. */
+  const busy = saving || savingSize;
 
   useEffect(() => {
     let cancelled = false;
@@ -142,7 +147,9 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
   const editable = isBeforeToss(match);
   const pps = match.players_per_side;
   const ready = countA === pps && countB === pps && !!captainA && !!captainB;
-  const canUseGuest = Boolean(guestName.trim()) && !saving;
+  const canUseGuest = Boolean(guestName.trim()) && !busy;
+  const pickedMax = Math.max(countA, countB);
+  const sizeMin = Math.max(2, pickedMax);
 
   const formatOvers = (n: number) => `${n} over${n === 1 ? "" : "s"}`;
 
@@ -172,7 +179,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
   }
 
   async function saveLineup(next: LineupEntry[]) {
-    if (saving) return;
+    if (saving || savingSize) return;
     const previous = lineup;
     setLineup(next);
     setSaving(true);
@@ -204,8 +211,59 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
     return side === "A" ? countA : countB;
   }
 
+  /**
+   * Change "players per side" right from this screen. Saved to the match
+   * immediately (before the toss) and rolled back if the save fails.
+   */
+  async function changeTeamSize(next: number) {
+    const m = match;
+    if (!m || busy) return;
+    const target = Math.min(11, Math.max(2, next));
+    if (target === m.players_per_side) return;
+    if (target < pickedMax) {
+      setError(
+        `Remove players first — a team already has ${pickedMax} selected, so it can't be less than ${pickedMax}.`
+      );
+      return;
+    }
+    const previous = m;
+    setMatch({ ...m, players_per_side: target });
+    setSavingSize(true);
+    setError(null);
+    try {
+      const supabase = createClient();
+      const { data, error: updateError } = await withTimeout(
+        supabase
+          .from("matches")
+          .update({ players_per_side: target })
+          .eq("id", matchId)
+          .eq("status", "setup")
+          .is("toss_winner", null)
+          .is("toss_done", false)
+          .select("*")
+          .maybeSingle()
+      );
+      if (updateError) throw updateError;
+      if (!data) {
+        setMatch(previous);
+        setError("The match settings can no longer be changed because the toss has started.");
+        return;
+      }
+      setMatch(data as Match);
+    } catch (err) {
+      console.error("Team size save failed:", err);
+      setMatch(previous);
+      setError(
+        friendlyError(err, "Couldn't change the team size. Check your connection and try again.")
+      );
+    } finally {
+      setSavingSize(false);
+    }
+  }
+
+  /** Add a player, or move them straight from the other team. */
   function addPlayer(player: Player, side: Side) {
-    if (!match || saving) return;
+    if (!match || busy) return;
     const current = lineup.find((e) => e.player_id === player.id);
     if (current?.team === side) return;
     if (teamCount(side) >= pps) {
@@ -225,13 +283,13 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
   }
 
   function removeEntry(key: string) {
-    if (saving) return;
+    if (busy) return;
     setError(null);
     void saveLineup(lineup.filter((e) => e.key !== key));
   }
 
   function makeCaptain(entry: LineupEntry) {
-    if (saving || entry.is_captain) return;
+    if (busy || entry.is_captain) return;
     setError(null);
     void saveLineup(
       lineup.map((e) =>
@@ -241,7 +299,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
   }
 
   function addGuest(side: Side) {
-    if (!match || saving) return;
+    if (!match || busy) return;
     const name = guestName.trim().replace(/\s+/g, " ");
     if (!name) {
       setError("Enter the guest's name first.");
@@ -350,7 +408,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
                       <button
                         type="button"
                         onClick={() => makeCaptain(entry)}
-                        disabled={saving || entry.is_captain}
+                        disabled={busy || entry.is_captain}
                         className={`flex min-h-14 flex-1 items-center justify-center rounded-xl px-3 text-sm font-bold sm:text-base ${
                           entry.is_captain
                             ? "bg-[#d4a84b] text-[#06231b]"
@@ -362,7 +420,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
                       <button
                         type="button"
                         onClick={() => removeEntry(entry.key)}
-                        disabled={saving}
+                        disabled={busy}
                         className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-white/5 px-3 text-sm font-bold text-[#fecaca] ring-1 ring-white/15 disabled:opacity-50 sm:text-base"
                       >
                         Remove
@@ -416,8 +474,26 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
         <div>
           <h2 className="text-xl font-bold text-[#d4a84b]">Add players</h2>
           <p className="mt-0.5 text-sm text-[#f5efdf]/70">
-            Tap a team to add a player. A player cannot be in both teams.
+            Tap a team to add a player. Tap the gold team again to remove them, or tap the
+            other team to move them straight there. A player cannot be in both teams.
           </p>
+        </div>
+
+        <div className="rounded-xl bg-[#06231b]/50 p-4 ring-1 ring-white/10">
+          <NumberStepper
+            label="Players per side"
+            value={pps}
+            min={sizeMin}
+            max={11}
+            disabled={busy}
+            suffix={pps === 1 ? "player" : "players"}
+            onChange={(next) => void changeTeamSize(next)}
+            hint={
+              sizeMin > 2
+                ? `Can't go below ${sizeMin} while a team already has ${pickedMax} selected. Remove players to shrink further.`
+                : "Change the team size any time before the toss."
+            }
+          />
         </div>
 
         <div>
@@ -444,7 +520,8 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {filteredPlayers.map((player) => {
-              const currentTeam = lineup.find((e) => e.player_id === player.id)?.team ?? null;
+              const currentEntry = lineup.find((e) => e.player_id === player.id) ?? null;
+              const currentTeam = currentEntry?.team ?? null;
               return (
                 <article
                   key={player.id}
@@ -476,36 +553,56 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {(["A", "B"] as const).map((side) => {
                       const inThisTeam = currentTeam === side;
+                      const inOtherTeam = currentTeam !== null && !inThisTeam;
                       const teamFull = teamCount(side) >= pps;
+                      const blocked = !inThisTeam && teamFull;
                       const label = teamName(match, side);
                       return (
                         <button
                           key={side}
                           type="button"
-                          disabled={saving || inThisTeam || teamFull}
-                          onClick={() => addPlayer(player, side)}
+                          disabled={busy}
+                          aria-pressed={inThisTeam}
+                          aria-disabled={blocked || undefined}
+                          onClick={() =>
+                            currentEntry && inThisTeam
+                              ? removeEntry(currentEntry.key)
+                              : addPlayer(player, side)
+                          }
                           aria-label={
                             inThisTeam
-                              ? `${player.name} is already in ${label}`
-                              : `Add ${player.name} to ${label}`
+                              ? `Remove ${player.name} from ${label}`
+                              : inOtherTeam
+                                ? `Move ${player.name} to ${label}`
+                                : `Add ${player.name} to ${label}`
                           }
                           title={
-                            teamFull && !inThisTeam
+                            blocked
                               ? `${label} is full`
-                              : `${player.name} → ${label}`
+                              : inThisTeam
+                                ? `Remove ${player.name} from ${label}`
+                                : `${player.name} → ${label}`
                           }
-                          className={`flex min-h-14 min-w-0 items-center justify-center rounded-xl px-3 text-sm font-bold sm:text-base ${
+                          className={`flex min-h-14 min-w-0 flex-col items-center justify-center rounded-xl px-3 py-1.5 text-sm font-bold leading-tight disabled:opacity-60 sm:text-base ${
                             inThisTeam
                               ? "bg-[#d4a84b] text-[#06231b]"
-                              : teamFull
-                                ? "bg-white/5 text-[#f5efdf]/40 ring-1 ring-white/10"
-                                : "bg-white/10 text-[#f5efdf] ring-1 ring-white/20 hover:bg-white/15 disabled:opacity-60"
+                              : blocked
+                                ? "bg-white/5 text-[#f5efdf]/55 ring-1 ring-white/10"
+                                : "bg-white/10 text-[#f5efdf] ring-1 ring-white/20 hover:bg-white/15"
                           }`}
                         >
-                          <span className="truncate">
-                            {inThisTeam ? "In " : "Add to "}
-                            {label}
+                          <span className="max-w-full truncate">
+                            {inThisTeam
+                              ? `In ${label}`
+                              : inOtherTeam
+                                ? `Move to ${label}`
+                                : `Add to ${label}`}
                           </span>
+                          {inThisTeam ? (
+                            <span className="text-xs font-semibold opacity-80">Tap to remove</span>
+                          ) : blocked ? (
+                            <span className="text-xs font-semibold opacity-80">Team is full</span>
+                          ) : null}
                         </button>
                       );
                     })}
@@ -581,11 +678,11 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
         )}
         <button
           type="button"
-          disabled={!ready || saving}
+          disabled={!ready || busy}
           onClick={() => router.push(`/match/${match.id}/toss`)}
           className="btn-primary w-full"
         >
-          {saving ? "Saving…" : "Continue to toss"}
+          {busy ? "Saving…" : "Continue to toss"}
         </button>
       </section>
     </div>

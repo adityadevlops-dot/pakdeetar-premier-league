@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { MatchSteps } from "@/components/MatchSteps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
@@ -38,6 +38,8 @@ export function MatchToss({ matchId }: { matchId: string }) {
   const [call, setCall] = useState<TossCall | null>(null);
   const [flipping, setFlipping] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Animation target for the current flip: final angle and how long it spins.
+  const [spin, setSpin] = useState({ endDeg: 0, ms: 1800 });
 
   const [loading, setLoading] = useState(true);
   const [fatal, setFatal] = useState<string | null>(null);
@@ -123,12 +125,26 @@ export function MatchToss({ matchId }: { matchId: string }) {
     };
   }, [matchId]);
 
-  /** True 50–50 draw using the browser's secure random generator. */
-  function secureCoinFlip(): TossCall {
-    const buffer = new Uint32Array(1);
+  /**
+   * True 50–50 draw from the browser's secure random generator.
+   * A 32-bit number is split into two equal halves: 0 … 2^31−1 is Heads and
+   * 2^31 … 2^32−1 is Tails, so each side has exactly the same number of
+   * outcomes. Extra draws only vary the animation (spins and duration), so
+   * every flip looks different and nothing about the next result can be guessed.
+   */
+  function secureCoinDraw(): { result: TossCall; turns: number; ms: number } {
+    const buffer = new Uint32Array(4);
     crypto.getRandomValues(buffer);
-    // 2^32 is even, so heads and tails each get exactly 2^31 outcomes.
-    return buffer[0] % 2 === 0 ? "heads" : "tails";
+    const result: TossCall = buffer[0] < 0x80000000 ? "heads" : "tails";
+    const turns = 5 + (buffer[1] % 4); // 5 to 8 full spins
+    const ms = 1700 + (buffer[2] % 601); // 1.7 to 2.3 seconds
+    return { result, turns, ms };
+  }
+
+  /** Degrees to rotate the coin so its result face ends up showing. */
+  function landingDeg(result: TossCall, turns: number): number {
+    // Front face is Heads (even half-turns), back face is Tails (odd).
+    return result === "heads" ? turns * 360 : turns * 360 + 180;
   }
 
   async function reconcile() {
@@ -148,10 +164,12 @@ export function MatchToss({ matchId }: { matchId: string }) {
     if (!match || busy || flipping || !call) return;
     const calledBy = caller;
     const called = call;
-    const result = secureCoinFlip();
+    const { result, turns, ms } = secureCoinDraw();
+    const endDeg = landingDeg(result, turns);
 
     setBusy(true);
     setError(null);
+    setSpin({ endDeg, ms });
     setFlipping(true);
 
     const supabase = createClient();
@@ -159,7 +177,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const animation = new Promise<void>((resolve) =>
-      setTimeout(resolve, reduceMotion ? 0 : 1500)
+      setTimeout(resolve, reduceMotion ? 0 : ms)
     );
 
     try {
@@ -259,11 +277,19 @@ export function MatchToss({ matchId }: { matchId: string }) {
     );
   }
 
-  const coinText = flipping
-    ? "?"
+  // Resting angle: before the toss the coin shows Heads; afterwards it shows
+  // whichever face the saved result says. During a flip it uses that flip's angle.
+  const restDeg =
+    phase === "call" && !flipping
+      ? 0
+      : flipping
+        ? spin.endDeg
+        : landingDeg(match.toss_result ?? "heads", 6);
+  const coinLabel = flipping
+    ? "Coin flipping"
     : phase === "call"
-      ? "PPL"
-      : titleCase(match.toss_result ?? "heads");
+      ? "Coin ready to flip"
+      : `Coin shows ${titleCase(match.toss_result ?? "")}`;
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -292,18 +318,24 @@ export function MatchToss({ matchId }: { matchId: string }) {
 
       {/* Coin */}
       <section className="card flex flex-col items-center gap-4 p-6 text-center">
-        <div
-          className={`coin ${flipping ? "coin-flipping" : ""}`}
-          role="img"
-          aria-label={
-            flipping
-              ? "Coin flipping"
-              : phase === "call"
-                ? "Coin ready"
-                : `Coin shows ${titleCase(match.toss_result ?? "")}`
-          }
-        >
-          {coinText}
+        <div className="coin-scene" role="img" aria-label={coinLabel}>
+          <div
+            className={`coin3d${flipping ? " coin3d-flipping" : ""}`}
+            style={
+              {
+                transform: `rotateY(${restDeg}deg)`,
+                "--coin-end": `${spin.endDeg}deg`,
+                "--coin-dur": `${spin.ms}ms`,
+              } as CSSProperties
+            }
+          >
+            <span className="coin-face coin-face-heads" aria-hidden="true">
+              <span className="coin-face-small">HEADS</span>
+            </span>
+            <span className="coin-face coin-face-tails" aria-hidden="true">
+              <span className="coin-face-small">TAILS</span>
+            </span>
+          </div>
         </div>
 
         {phase === "call" && (

@@ -28,22 +28,28 @@ export default function Home() {
         Start Match
       </Link>
 
-      <div className="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
+      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 min-[420px]:grid-cols-3">
         <Link
           href="/players"
-          className="card flex min-h-16 items-center justify-center px-5 text-lg font-bold text-[#f5efdf] transition-colors hover:bg-[#114232]"
+          className="card flex min-h-16 items-center justify-center px-4 text-lg font-bold text-[#f5efdf] transition-colors hover:bg-[#114232]"
         >
           Players
         </Link>
         <Link
+          href="/rules"
+          className="card flex min-h-16 items-center justify-center px-4 text-lg font-bold text-[#f5efdf] transition-colors hover:bg-[#114232]"
+        >
+          Rules
+        </Link>
+        <Link
           href="/admin/login"
-          className="card flex min-h-16 items-center justify-center px-5 text-lg font-bold text-[#f5efdf] transition-colors hover:bg-[#114232]"
+          className="card flex min-h-16 items-center justify-center px-4 text-lg font-bold text-[#f5efdf] transition-colors hover:bg-[#114232]"
         >
           Admin
         </Link>
       </div>
 
-      <section className="grid w-full max-w-2xl gap-3 text-left sm:grid-cols-2">
+      <section className="grid w-full max-w-2xl gap-3 text-left sm:grid-cols-3">
         <div className="card p-5">
           <h2 className="text-lg font-bold text-[#d4a84b]">Start a match</h2>
           <p className="mt-1 text-[#f5efdf]/80">
@@ -54,6 +60,12 @@ export default function Home() {
           <h2 className="text-lg font-bold text-[#d4a84b]">League players</h2>
           <p className="mt-1 text-[#f5efdf]/80">
             See every registered player with their role, batting hand and bowling style.
+          </p>
+        </div>
+        <div className="card p-5">
+          <h2 className="text-lg font-bold text-[#d4a84b]">League rules</h2>
+          <p className="mt-1 text-[#f5efdf]/80">
+            Match ke saare niyam — Hinglish mein, taaki sab samajh sakein.
           </p>
         </div>
       </section>

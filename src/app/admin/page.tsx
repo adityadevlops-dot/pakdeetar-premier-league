@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient, withTimeout } from "@/lib/supabase/client";
 import { friendlyError } from "@/lib/errors";
@@ -111,9 +112,15 @@ export default function AdminPlayersPage() {
         <div className="flex-1">
           <h1 className="text-3xl font-extrabold text-[#d4a84b]">Player Management</h1>
           <p className="mt-1 text-[#f5efdf]/80">
-            Add, edit, hide or remove league players.
+            Add, edit, hide or remove league players, and write the league rules.
           </p>
         </div>
+        <Link
+          href="/admin/rules"
+          className="flex min-h-14 items-center rounded-xl bg-white/10 px-5 font-bold text-[#f5efdf] ring-1 ring-white/20"
+        >
+          League rules
+        </Link>
         <button
           type="button" onClick={signOut}
           className="flex min-h-14 items-center rounded-xl bg-white/10 px-5 font-bold text-[#f5efdf] ring-1 ring-white/20"

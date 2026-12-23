@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
+import { NumberStepper } from "@/components/NumberStepper";
 import { Select, type SelectOption } from "@/components/Select";
 import { ensureScorerUser, getCurrentUser, isAdminUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
@@ -77,58 +78,6 @@ function ToggleRow({
         </button>
       </div>
       {children && <div className="mt-3">{children}</div>}
-    </div>
-  );
-}
-
-function NumberStepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-  suffix,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (next: number) => void;
-  suffix?: string;
-}) {
-  const labelId = `stepper-${label.replace(/\s+/g, "-").toLowerCase()}`;
-  return (
-    <div role="group" aria-labelledby={labelId}>
-      <span id={labelId} className="mb-1 block font-bold">
-        {label}
-      </span>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label={`Decrease ${label}`}
-          disabled={value <= min}
-          onClick={() => onChange(Math.max(min, value - 1))}
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl font-bold text-[#f5efdf] ring-1 ring-white/20 disabled:opacity-35"
-        >
-          &minus;
-        </button>
-        <span
-          aria-live="polite"
-          className="flex min-h-14 min-w-24 flex-1 items-center justify-center rounded-xl bg-[#06231b] px-3 text-2xl font-extrabold text-[#f5efdf] ring-1 ring-white/20"
-        >
-          {value}
-          {suffix ? <span className="ml-1.5 text-base font-semibold text-[#f5efdf]/70">{suffix}</span> : null}
-        </span>
-        <button
-          type="button"
-          aria-label={`Increase ${label}`}
-          disabled={value >= max}
-          onClick={() => onChange(Math.min(max, value + 1))}
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl font-bold text-[#f5efdf] ring-1 ring-white/20 disabled:opacity-35"
-        >
-          +
-        </button>
-      </div>
     </div>
   );
 }
