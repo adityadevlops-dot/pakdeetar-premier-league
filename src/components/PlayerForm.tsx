@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Select, type SelectOption } from "@/components/Select";
 import { createClient, withTimeout } from "@/lib/supabase/client";
+import { friendlyError } from "@/lib/errors";
 import {
   initialsOf,
   type BattingHand,
@@ -132,9 +133,8 @@ export function PlayerForm({
             })
         );
         if (uploadError) {
-          setError(
-            `Photo upload failed: ${uploadError.message}. Check that the player-photos bucket exists and you are logged in as the super admin.`
-          );
+          console.error("Photo upload failed:", uploadError);
+          setError("Couldn't upload that photo. Please try again.");
           return;
         }
         photoUrl = supabase.storage
@@ -157,14 +157,16 @@ export function PlayerForm({
       );
 
       if (dbError) {
+        console.error("Player save failed:", dbError);
         setError(
-          `${dbError.message} — if this says permission denied (403) or 401, you are not logged in as the super admin. Log out, log in again at /admin/login, then retry.`
+          "Couldn't save this player. If you were signed out, sign in again and retry."
         );
         return;
       }
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save. Please try again.");
+      console.error("Player save failed:", err);
+      setError(friendlyError(err, "Couldn't save this player. Please try again."));
     } finally {
       setBusy(false);
     }

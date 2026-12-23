@@ -53,8 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
         <footer className="border-t border-white/10 px-4 py-4 text-center text-xs text-[#f5efdf]/60">
-          Pakdeetar Premier League · Step 1 of the build — database, security rules,
-          admin login &amp; player management.
+          Pakdeetar Premier League · Village cricket, scored live.
         </footer>
       </body>
     </html>

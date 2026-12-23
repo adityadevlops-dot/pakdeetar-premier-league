@@ -22,20 +22,31 @@ export function PlayersList() {
           .order("name", { ascending: true })
       );
       if (dbError) {
-        setError(dbError.message);
+        console.error("Players load failed:", dbError);
+        setError("Couldn't load players right now. Check your connection and try again.");
       } else {
         setPlayers((data ?? []) as Player[]);
         setError(null);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load players.");
+      console.error("Players load failed:", err);
+      setError("Couldn't load players right now. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void load();
+    // Run after the first paint so loading state settles asynchronously.
+    let cancelled = false;
+    async function start() {
+      await Promise.resolve();
+      if (!cancelled) await load();
+    }
+    void start();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   return (
@@ -49,7 +60,7 @@ export function PlayersList() {
 
       {error && (
         <p role="alert" className="alert-error">
-          Could not load players: {error}
+          {error}
         </p>
       )}
 
@@ -59,8 +70,7 @@ export function PlayersList() {
 
       {!loading && !error && players.length === 0 && (
         <p className="card p-5 text-lg text-[#f5efdf]/85">
-          No players yet. The super admin adds the first players from the admin
-          panel.
+          No players yet. League players will appear here once they are added.
         </p>
       )}
 

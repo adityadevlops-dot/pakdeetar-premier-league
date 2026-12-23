@@ -3,11 +3,10 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { friendlyError } from "@/lib/errors";
 import { createClient, withTimeout } from "@/lib/supabase/client";
 
-/** Super-admin email/password login (PRD §2). Sign-up is NOT offered here:
- *  the only admin account is created by you in Supabase (see SETUP.md),
- *  then allowlisted in the `admins` table. */
+/** Admin email/password sign-in. New admin accounts are never created from the website. */
 export default function AdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -46,23 +45,21 @@ export default function AdminLoginPage() {
           .maybeSingle()
       );
       if (adminError) {
+        console.error("Admin check failed:", adminError);
         await supabase.auth.signOut();
-        setError(
-          `Could not verify admin access: ${adminError.message}. If this says permission denied / 403, the admins table in Supabase is missing its self-read policy — re-run the SQL file.`
-        );
+        setError("We couldn't confirm your admin access. Please try again.");
         return;
       }
       if (!adminRow) {
         await supabase.auth.signOut();
-        setError(
-          "This account signed in, but it is NOT in the admins table. In Supabase SQL Editor run: insert into public.admins (user_id) select id from auth.users where email = 'YOUR_EMAIL';"
-        );
+        setError("This account doesn't have admin access. Please sign in with the admin account.");
         return;
       }
       router.push("/admin");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed. Please try again.");
+      console.error("Login failed:", err);
+      setError(friendlyError(err, "Login failed. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -78,7 +75,7 @@ export default function AdminLoginPage() {
           height={106}
         />
         <h1 className="h-gold text-3xl">Admin Login</h1>
-        <p className="text-[#f5efdf]/80">Super admin only. Scorers never log in here.</p>
+        <p className="text-[#f5efdf]/80">Admin only. Sign in to manage league players.</p>
       </div>
 
       <form onSubmit={onSubmit} className="card space-y-4 p-5">

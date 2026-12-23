@@ -53,12 +53,11 @@ export function Select<T extends string>({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  // When opening, start on the current value and move focus into the list.
-  useEffect(() => {
-    if (!open) return;
-    setActiveIndex(selectedIndex);
-    listRef.current?.focus();
-  }, [open, selectedIndex]);
+  /** Open the list on a given option; focus moves in when the list mounts. */
+  function openList(index: number) {
+    setActiveIndex(index);
+    setOpen(true);
+  }
 
   // Keep the highlighted option visible while arrowing through a long list.
   useEffect(() => {
@@ -78,11 +77,12 @@ export function Select<T extends string>({
   function onButtonKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      setOpen(true);
+      openList(selectedIndex);
     } else if (e.key === "Enter" || e.key === " ") {
       // Handle manually so the native button click can't immediately re-toggle it.
       e.preventDefault();
-      setOpen((v) => !v);
+      if (open) setOpen(false);
+      else openList(selectedIndex);
     }
   }
 
@@ -131,7 +131,7 @@ export function Select<T extends string>({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         disabled={disabled}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (open ? setOpen(false) : openList(selectedIndex))}
         onKeyDown={onButtonKeyDown}
       >
         <span className="truncate">{selected?.label ?? "Select…"}</span>
@@ -155,7 +155,10 @@ export function Select<T extends string>({
 
       {open && (
         <ul
-          ref={listRef}
+          ref={(node) => {
+            listRef.current = node;
+            node?.focus();
+          }}
           id={listId}
           role="listbox"
           tabIndex={-1}

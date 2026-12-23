@@ -24,7 +24,7 @@ export async function withTimeout<T>(
       () =>
         reject(
           new Error(
-            "Request timed out after 12 seconds. Check your internet, then check Vercel → Settings → Environment Variables: NEXT_PUBLIC_SUPABASE_URL should be https://ktawetubrtbcubnzomlc.supabase.co and NEXT_PUBLIC_SUPABASE_ANON_KEY the full Publishable key (starts sb_publishable_), then Deployments → Redeploy."
+            "This is taking longer than expected. Check your internet connection and try again."
           )
         ),
       ms

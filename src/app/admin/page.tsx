@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, withTimeout } from "@/lib/supabase/client";
+import { friendlyError } from "@/lib/errors";
 import { PlayerForm } from "@/components/PlayerForm";
 import { PlayerCard } from "@/components/PlayerCard";
 import type { Player } from "@/lib/players";
 
-/** Super-admin player management (PRD §2/§4). Route is protected by
- *  middleware; the database RLS policies are the real enforcement. */
+/** Admin player management. Access is enforced by the server and the database. */
 export default function AdminPlayersPage() {
   const router = useRouter();
   const [players, setPlayers] = useState<Player[]>([]);
@@ -20,17 +20,36 @@ export default function AdminPlayersPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const supabase = createClient();
-    const { data, error: dbError } = await supabase
-      .from("players")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (dbError) setError(dbError.message);
-    else setPlayers((data ?? []) as Player[]);
-    setLoading(false);
+    try {
+      const supabase = createClient();
+      const { data, error: dbError } = await withTimeout(
+        supabase.from("players").select("*").order("created_at", { ascending: false })
+      );
+      if (dbError) {
+        console.error("Players load failed:", dbError);
+        setError("Couldn't load players. Check your connection and try again.");
+      } else {
+        setPlayers((data ?? []) as Player[]);
+        setError(null);
+      }
+    } catch (err) {
+      console.error("Players load failed:", err);
+      setError("Couldn't load players. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    // Run after the first paint so loading state settles asynchronously.
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) void load();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [load]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -42,24 +61,42 @@ export default function AdminPlayersPage() {
   }, [players, search, showHidden]);
 
   async function setActive(player: Player, active: boolean) {
-    const supabase = createClient();
-    const { error: dbError } = await supabase
-      .from("players")
-      .update({ is_active: active })
-      .eq("id", player.id);
-    if (dbError) setError(dbError.message);
-    else void load();
+    try {
+      const supabase = createClient();
+      const { error: dbError } = await withTimeout(
+        supabase.from("players").update({ is_active: active }).eq("id", player.id)
+      );
+      if (dbError) {
+        console.error("Player update failed:", dbError);
+        setError("Couldn't update this player. Please try again.");
+      } else {
+        setError(null);
+        void load();
+      }
+    } catch (err) {
+      console.error("Player update failed:", err);
+      setError(friendlyError(err, "Couldn't update this player. Please try again."));
+    }
   }
 
   async function remove(player: Player) {
     if (!confirm(`Delete ${player.name} permanently? This cannot be undone.`)) return;
-    const supabase = createClient();
-    const { error: dbError } = await supabase
-      .from("players")
-      .delete()
-      .eq("id", player.id);
-    if (dbError) setError(dbError.message);
-    else void load();
+    try {
+      const supabase = createClient();
+      const { error: dbError } = await withTimeout(
+        supabase.from("players").delete().eq("id", player.id)
+      );
+      if (dbError) {
+        console.error("Player delete failed:", dbError);
+        setError("Couldn't delete this player. Please try again.");
+      } else {
+        setError(null);
+        void load();
+      }
+    } catch (err) {
+      console.error("Player delete failed:", err);
+      setError(friendlyError(err, "Couldn't delete this player. Please try again."));
+    }
   }
 
   async function signOut() {
@@ -74,7 +111,7 @@ export default function AdminPlayersPage() {
         <div className="flex-1">
           <h1 className="text-3xl font-extrabold text-[#d4a84b]">Player Management</h1>
           <p className="mt-1 text-[#f5efdf]/80">
-            Only the super admin can add permanent players (PRD §4).
+            Add, edit, hide or remove league players.
           </p>
         </div>
         <button
@@ -169,9 +206,6 @@ export default function AdminPlayersPage() {
         </div>
       )}
 
-      <p className="text-sm text-[#f5efdf]/60">
-        Guests &amp; “Make permanent” arrive with match setup in Step 2 (PRD §4).
-      </p>
     </div>
   );
 }
