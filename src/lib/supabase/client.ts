@@ -17,7 +17,11 @@ export function createClient(): SupabaseClient {
  * Never-hang wrapper: rejects after `ms` so a network/key problem shows a
  * clear message instead of a button stuck on "Signing in…" forever.
  */
-export async function withTimeout<T>(promise: Promise<T>, ms = 15000): Promise<T> {
+export async function withTimeout<T>(
+  // Supabase builders are thenable but not real Promises — accept both.
+  promise: PromiseLike<T>,
+  ms = 15000
+): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(
