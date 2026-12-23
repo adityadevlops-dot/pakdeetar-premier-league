@@ -172,13 +172,13 @@ drop policy if exists players_read on public.players;
 create policy players_read on public.players for select
   using (is_active = true or public.is_super_admin());
 
-drop policy if exists players_admin_write on public.players for insert
+drop policy if exists players_admin_write on public.players;
   with check (public.is_super_admin());
 
-drop policy if exists players_admin_update on public.players for update
+drop policy if exists players_admin_update on public.players;
   using (public.is_super_admin()) with check (public.is_super_admin());
 
-drop policy if exists players_admin_delete on public.players for delete
+drop policy if exists players_admin_delete on public.players;
   using (public.is_super_admin());
 
 -- admins: a signed-in user may read ONLY their own row (used by the login
@@ -197,20 +197,20 @@ create policy admins_self_read on public.admins for select
 drop policy if exists matches_read on public.matches;
 create policy matches_read on public.matches for select using (true);
 
-drop policy if exists matches_insert on public.matches for insert
+drop policy if exists matches_insert on public.matches;
   with check (auth.uid() is not null and scorer_id = auth.uid());
 
-drop policy if exists matches_update on public.matches for update
+drop policy if exists matches_update on public.matches;
   using (public.can_control_match(id)) with check (public.can_control_match(id));
 
-drop policy if exists matches_delete on public.matches for delete
+drop policy if exists matches_delete on public.matches;
   using (public.is_super_admin());
 
 -- match_players: public read (scorecards). Write: match scorer or super admin.
 drop policy if exists match_players_read on public.match_players;
 create policy match_players_read on public.match_players for select using (true);
 
-drop policy if exists match_players_write on public.match_players for all
+drop policy if exists match_players_write on public.match_players;
   using (public.can_control_match(match_id)) with check (public.can_control_match(match_id));
 
 -- balls: public read (live viewers). Write: match scorer or super admin.
@@ -218,7 +218,7 @@ drop policy if exists match_players_write on public.match_players for all
 drop policy if exists balls_read on public.balls;
 create policy balls_read on public.balls for select using (true);
 
-drop policy if exists balls_write on public.balls for all
+drop policy if exists balls_write on public.balls;
   using (public.can_control_match(match_id)) with check (public.can_control_match(match_id));
 
 -- ── Realtime (live viewer page, Step 4 needs this enabled) ─────────────────
@@ -242,14 +242,14 @@ create policy player_photos_read on storage.objects for select
   using (bucket_id = 'player-photos');
 
 drop policy if exists player_photos_admin_write on storage.objects;
-create policy player_photos_admin_write on storage.objects for insert
+create policy player_photos_admin_write on storage.objects;
   with check (bucket_id = 'player-photos' and public.is_super_admin());
 
 drop policy if exists player_photos_admin_update on storage.objects;
-create policy player_photos_admin_update on storage.objects for update
+create policy player_photos_admin_update on storage.objects;
   using (bucket_id = 'player-photos' and public.is_super_admin())
   with check (bucket_id = 'player-photos' and public.is_super_admin());
 
 drop policy if exists player_photos_admin_delete on storage.objects;
-create policy player_photos_admin_delete on storage.objects for delete
+create policy player_photos_admin_delete on storage.objects;
   using (bucket_id = 'player-photos' and public.is_super_admin());
