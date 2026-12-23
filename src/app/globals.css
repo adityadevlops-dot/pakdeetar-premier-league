@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Pakdeetar Premier League — deep green + gold (PRD §8), matched to the crest.
+   Layered dark theme; buttons >=56px, large text, high contrast. */
+@theme inline {
+  --color-pitch: #06231b;
+  --color-pitch-2: #0b3226;
+  --color-pitch-3: #114232;
+  --color-gold: #d4a84b;
+  --color-gold-2: #b8893a;
+  --color-cream: #f5efdf;
+  --color-navy: #0b1d3a;
+  --font-sans: var(--font-geist-sans);
+}
+
+html {
+  background: #06231b;
+}
+
+body {
+  background: #06231b;
+  color: #f5efdf;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  min-height: 100dvh;
+}
