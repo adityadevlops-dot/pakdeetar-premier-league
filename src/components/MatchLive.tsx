@@ -85,7 +85,6 @@ interface UndoResult {
 
 /** Which chooser is open in place of the scoring pad. */
 type Panel =
-  | { kind: "wide" }
   | { kind: "no_ball" }
   | { kind: "wicket_type" }
   | { kind: "wicket_out"; type: WicketType }
@@ -1297,11 +1296,6 @@ export function MatchLive({ matchId }: { matchId: string }) {
   const wicketTypes = allowedWicketTypes(snap.rules, state);
   const ready = isReadyForBall(state);
 
-  const extraButtons: { panel: Panel; label: string; sub?: string }[] = [
-    { panel: { kind: "wide" }, label: "Wide", sub: "re-bowled" },
-    { panel: { kind: "no_ball" }, label: "No Ball", sub: "re-bowled" },
-  ];
-
   function closePanel() {
     if (!busyRef.current) setPanel(null);
   }
@@ -1452,20 +1446,30 @@ export function MatchLive({ matchId }: { matchId: string }) {
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2">
-            {extraButtons.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                disabled={busy}
-                onClick={() => setPanel(item.panel)}
-                className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-white/5 px-2 text-base font-extrabold text-[#f5efdf] ring-1 ring-white/15 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                <span>{item.label}</span>
-                {item.sub && (
-                  <span className="text-[11px] font-semibold text-[#f5efdf]/60">{item.sub}</span>
-                )}
-              </button>
-            ))}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void recordBall({ runs: 0, extraType: "wide", extraRuns: penalty, wicket: null })
+              }
+              className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-white/5 px-2 text-base font-extrabold text-[#f5efdf] ring-1 ring-white/15 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span>Wide</span>
+              <span className="text-[11px] font-semibold text-[#f5efdf]/60">
+                {penalty > 0 ? "+1 run · re-bowled" : "re-bowled"}
+              </span>
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setPanel({ kind: "no_ball" })}
+              className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-white/5 px-2 text-base font-extrabold text-[#f5efdf] ring-1 ring-white/15 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span>No Ball</span>
+              <span className="text-[11px] font-semibold text-[#f5efdf]/60">
+                {penalty > 0 ? "1 run + bat runs" : "bat runs"}
+              </span>
+            </button>
           </div>
           <button
             type="button"
@@ -1478,89 +1482,37 @@ export function MatchLive({ matchId }: { matchId: string }) {
         </section>
       )}
 
-      {panel !== null && ready && panel.kind === "wide" && (
-        <PanelShell
-          title="Wide"
-          hint={
-            penalty > 0
-              ? "The ball is bowled again. Pick the total runs added to the score."
-              : "No automatic run for a wide in this match. The ball is still bowled again."
-          }
-          onCancel={closePanel}
-          busy={busy}
-        >
-          <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
-            {[0, 1, 2, 3, 4].map((added) => (
-              <ChoiceButton
-                key={added}
-                label={added === 0 ? (penalty > 0 ? "Just the wide" : "No runs") : `+${plural(added, "run")}`}
-                sub={`+${penalty + added} to the total`}
-                disabled={busy}
-                onClick={() =>
-                  void recordBall({ runs: 0, extraType: "wide", extraRuns: penalty + added, wicket: null })
-                }
-              />
-            ))}
-          </div>
-        </PanelShell>
-      )}
-
       {panel !== null && ready && panel.kind === "no_ball" && (
         <PanelShell
           title="No ball"
           hint={
             penalty > 0
-              ? "The ball is bowled again and 1 run is added for the no-ball. Pick any runs scored off the bat."
-              : "The ball is bowled again. Pick any runs scored off the bat."
+              ? "1 run is added for the no-ball. Now pick how many runs the batter scored. The ball is bowled again."
+              : "The ball is bowled again. Pick how many runs the batter scored."
           }
           onCancel={closePanel}
           busy={busy}
         >
-          <div>
-            <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/60">
-              Runs off the bat
-            </p>
-            <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-5">
-              {RUN_CHOICES.map((runs) => (
-                <ChoiceButton
-                  key={runs}
-                  label={String(runs)}
-                  sub={runs === 0 ? "no bat" : `+${runs + penalty} total`}
-                  disabled={busy}
-                  onClick={() =>
-                    void recordBall({
-                      runs,
-                      extraType: "no_ball",
-                      extraRuns: penalty,
-                      wicket: null,
-                    })
-                  }
-                />
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/60">
-              Byes run (batter did not hit it)
-            </p>
-            <div className="grid grid-cols-4 gap-2">
-              {[1, 2, 3, 4].map((byes) => (
-                <ChoiceButton
-                  key={byes}
-                  label={String(byes)}
-                  sub={`+${byes + penalty} total`}
-                  disabled={busy}
-                  onClick={() =>
-                    void recordBall({
-                      runs: 0,
-                      extraType: "no_ball",
-                      extraRuns: penalty + byes,
-                      wicket: null,
-                    })
-                  }
-                />
-              ))}
-            </div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#f5efdf]/60">
+            Runs scored by the batter
+          </p>
+          <div className="grid grid-cols-5 gap-2">
+            {RUN_CHOICES.map((runs) => (
+              <ChoiceButton
+                key={runs}
+                label={String(runs)}
+                sub={`${runs + penalty} total`}
+                disabled={busy}
+                onClick={() =>
+                  void recordBall({
+                    runs,
+                    extraType: "no_ball",
+                    extraRuns: penalty,
+                    wicket: null,
+                  })
+                }
+              />
+            ))}
           </div>
         </PanelShell>
       )}
