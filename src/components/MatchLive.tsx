@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { MatchScorecards } from "@/components/ScorecardTable";
 import { ensureScorerUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { teamName, type LineupRow, type Match, type MatchStatus } from "@/lib/matches";
@@ -382,6 +383,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [showScorecard, setShowScorecard] = useState(false);
   const aliveRef = useRef(true);
   const busyRef = useRef(false);
   const loadedRef = useRef<RawLoaded | null>(null);
@@ -806,6 +808,29 @@ export function MatchLive({ matchId }: { matchId: string }) {
     </p>
   ) : null;
 
+  // Scorer can open the scorecard at any time — during the match, at the break or after the result.
+  const scorecardBlock = (
+    <>
+      <button
+        type="button"
+        onClick={() => setShowScorecard((open) => !open)}
+        aria-expanded={showScorecard}
+        className="btn-ghost w-full"
+      >
+        {showScorecard ? "Hide scorecard" : "Show scorecard"}
+      </button>
+      {showScorecard && (
+        <MatchScorecards
+          match={match}
+          players={players}
+          ballRows={viewData.ballRows}
+          first={first}
+          second={second}
+        />
+      )}
+    </>
+  );
+
   /* ---------------- actions ---------------- */
 
   async function recordBall(input: BallInput) {
@@ -1148,6 +1173,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
             </div>
           </div>
         </section>
+        {scorecardBlock}
         <div className="grid gap-2">
           {canUndo && (
             <button
@@ -1206,6 +1232,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
             {bowlingName} need {plural(target, "run")} to win from {plural(snap.rules.overs, "over")}.
           </p>
         </section>
+        {scorecardBlock}
         <div className="grid gap-2">
           {match.status === "break" && (
             <Link href={`/match/${matchId}/openers`} className="btn-primary w-full">
@@ -1337,6 +1364,8 @@ export function MatchLive({ matchId }: { matchId: string }) {
         battingName={battingName}
         bowlingName={bowlingName}
       />
+
+      {scorecardBlock}
 
       {panel === null && needsBatter(state) && slot && (
         <section className="card space-y-3 p-4 sm:p-5">

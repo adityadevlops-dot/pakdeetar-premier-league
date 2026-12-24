@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LiveMatches } from "@/components/LiveMatches";
+import { MatchHistory } from "@/components/MatchHistory";
 
 export default function Home() {
   return (
@@ -29,12 +30,18 @@ export default function Home() {
         Start Match
       </Link>
 
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 min-[420px]:grid-cols-3">
+      <div className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
         <Link
           href="/players"
           className="card flex min-h-16 items-center justify-center px-4 text-lg font-bold text-[#f5efdf] transition-colors hover:bg-[#114232]"
         >
           Players
+        </Link>
+        <Link
+          href="/history"
+          className="card flex min-h-16 items-center justify-center px-4 text-lg font-bold text-[#f5efdf] transition-colors hover:bg-[#114232]"
+        >
+          History
         </Link>
         <Link
           href="/rules"
@@ -51,6 +58,8 @@ export default function Home() {
       </div>
 
       <LiveMatches />
+
+      <MatchHistory limit={3} title="Recent results" viewAll />
 
       <section className="grid w-full max-w-2xl gap-3 text-left sm:grid-cols-3">
         <div className="card p-5">
