@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminLiveMatches } from "@/components/AdminLiveMatches";
 import { MatchHistory } from "@/components/MatchHistory";
 
 export const metadata: Metadata = { title: "Match History — Pakdeetar Premier League" };
@@ -16,7 +17,8 @@ export default function HistoryPage() {
         </p>
         <h1 className="h-gold text-2xl sm:text-3xl">Match history</h1>
       </div>
-      <MatchHistory limit={30} title="Completed matches" />
+      <MatchHistory limit={30} title="Completed matches" allowAdminDelete />
+      <AdminLiveMatches />
     </div>
   );
 }

@@ -9,6 +9,8 @@ import {
   type HistoryMatchInput,
   type HistoryRow,
 } from "@/lib/history";
+import { RemoveMatchButton } from "@/components/RemoveMatchButton";
+import { useIsAdmin } from "@/lib/useIsAdmin";
 import { formatOvers } from "@/lib/scoring/engine";
 import { createClient, withTimeout } from "@/lib/supabase/client";
 
@@ -64,11 +66,15 @@ export function MatchHistory({
   limit = 20,
   title = "Match history",
   viewAll = false,
+  allowAdminDelete = false,
 }: {
   limit?: number;
   title?: string;
   viewAll?: boolean;
+  /** Show the admin-only Remove button under each match (history page). */
+  allowAdminDelete?: boolean;
 }) {
+  const admin = useIsAdmin(allowAdminDelete);
   const [rows, setRows] = useState<HistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -151,10 +157,10 @@ export function MatchHistory({
       ) : (
         <ul className="space-y-2">
           {rows.map((row) => (
-            <li key={row.id}>
+            <li key={row.id} className="card overflow-hidden">
               <Link
                 href={`/match/${row.id}`}
-                className="card block space-y-2 p-4 transition-colors hover:bg-[#114232]"
+                className="block space-y-2 p-4 transition-colors hover:bg-[#114232]"
               >
                 <span className="flex items-start justify-between gap-3">
                   <span className="min-w-0">
@@ -193,6 +199,21 @@ export function MatchHistory({
                   ) : null
                 )}
               </Link>
+              {admin && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 py-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#f5efdf]/45">
+                    Admin
+                  </span>
+                  <RemoveMatchButton
+                    matchId={row.id}
+                    matchLabel={`${row.teamAName} vs ${row.teamBName}`}
+                    onRemoved={() => {
+                      setRows((prev) => prev.filter((r) => r.id !== row.id));
+                      void refresh();
+                    }}
+                  />
+                </div>
+              )}
             </li>
           ))}
         </ul>
