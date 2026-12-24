@@ -13,13 +13,14 @@ export default function Home() {
         width={190}
         height={209}
         priority
+        className="drop-shadow-[0_18px_30px_rgb(0_0_0/0.55)]"
       />
 
       <div>
-        <h1 className="text-4xl font-extrabold text-[#d4a84b] sm:text-5xl">
+        <h1 className="h-gold text-4xl leading-tight sm:text-5xl">
           Pakdeetar Premier League
         </h1>
-        <p className="mt-2 text-lg text-[#f5efdf]/85">
+        <p className="mt-3 text-lg tracking-wide text-[#f5efdf]/80">
           One phone scores. Everyone else watches live.
         </p>
       </div>

@@ -189,7 +189,7 @@ export function MatchHistory({
                       <span className="min-w-0 truncate font-semibold text-[#f5efdf]/85">
                         {score.teamName}
                       </span>
-                      <span className="shrink-0 font-extrabold text-[#f5efdf]">
+                      <span className="score-num shrink-0 font-extrabold text-[#f5efdf]">
                         {score.runs}/{score.wickets}{" "}
                         <span className="font-semibold text-[#f5efdf]/60">
                           ({formatOvers(score.legalBalls)} ov)

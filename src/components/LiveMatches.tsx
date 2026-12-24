@@ -178,7 +178,7 @@ export function LiveMatches() {
   }, [refresh]);
 
   return (
-    <section id="live" className="w-full max-w-2xl scroll-mt-4 space-y-3 text-left" aria-label="Live matches">
+    <section id="live" className="w-full max-w-2xl scroll-mt-24 space-y-3 text-left" aria-label="Live matches">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-xl font-bold text-[#d4a84b]">Live now</h2>
         {rows.length > 0 && (
@@ -211,13 +211,16 @@ export function LiveMatches() {
                       {row.match.overs === 1 ? "" : "s"} a side
                     </span>
                     {lines.map((text) => (
-                      <span key={text} className="mt-1 block text-base font-extrabold text-[#d4a84b]">
+                      <span
+                        key={text}
+                        className="score-num mt-1 block text-base font-extrabold text-[#d4a84b]"
+                      >
                         {text}
                       </span>
                     ))}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-danger)]/90 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white" />
+                    <span aria-hidden="true" className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
                     Live
                   </span>
                 </Link>

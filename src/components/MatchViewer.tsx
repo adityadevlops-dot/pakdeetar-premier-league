@@ -127,7 +127,7 @@ function LiveScore({
           <p className="truncate text-xs text-[#f5efdf]/60">vs {bowlingName}</p>
         </div>
         <p className="flex items-baseline gap-2">
-          <span className="text-4xl font-extrabold leading-none text-[#d4a84b]" aria-live="polite">
+          <span className="score-num text-4xl font-extrabold leading-none text-[#d4a84b]" aria-live="polite">
             {state.runs}
             <span className="text-[#f5efdf]/60">/</span>
             {state.wickets}
@@ -504,7 +504,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
         </div>
         {(liveView || breakView) && !reconnecting && (
           <span className="inline-flex items-center gap-2 rounded-full bg-[var(--color-danger)]/90 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-white" />
+            <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-white" />
             Live
           </span>
         )}
@@ -568,7 +568,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
                   <span className="min-w-0 truncate font-bold">
                     {teamName(match, second.row.batting_team)}
                   </span>
-                  <span className="shrink-0 text-lg font-extrabold text-[#d4a84b]">
+                  <span className="score-num shrink-0 text-lg font-extrabold text-[#d4a84b]">
                     {second.state.runs}/{second.state.wickets}{" "}
                     <span className="text-sm font-semibold text-[#f5efdf]/65">
                       ({formatOvers(second.state.legalBalls)} ov)
@@ -579,7 +579,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
                   <span className="min-w-0 truncate font-bold">
                     {teamName(match, first.row.batting_team)}
                   </span>
-                  <span className="shrink-0 text-lg font-extrabold text-[#d4a84b]">
+                  <span className="score-num shrink-0 text-lg font-extrabold text-[#d4a84b]">
                     {first.state.runs}/{first.state.wickets}{" "}
                     <span className="text-sm font-semibold text-[#f5efdf]/65">
                       ({formatOvers(first.state.legalBalls)} ov)
@@ -608,7 +608,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
           <p className="text-lg font-bold text-[#f5efdf]">
             {teamName(match, first.row.batting_team)} — first innings
           </p>
-          <p className="text-5xl font-extrabold text-[#d4a84b]">
+          <p className="score-num text-5xl font-extrabold text-[#d4a84b]">
             {first.state.runs}
             <span className="text-3xl text-[#f5efdf]/60">/{first.state.wickets}</span>
           </p>

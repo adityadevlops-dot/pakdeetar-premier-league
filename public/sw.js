@@ -5,7 +5,7 @@
  * network is down. Scores themselves are saved on the phone by the app
  * (localStorage), not here — this worker only keeps the app's own files.
  */
-const CACHE = "ppl-shell-v2";
+const CACHE = "ppl-shell-v3";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
