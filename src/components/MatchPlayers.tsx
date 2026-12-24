@@ -22,7 +22,8 @@ import { createClient, withTimeout } from "@/lib/supabase/client";
 /**
  * Step 2 of starting a match: pick players (or add guests) for both teams and
  * choose a captain. Every change is saved immediately, so a refresh keeps the
- * line-ups. Continue unlocks only when both teams are full with a captain each.
+ * line-ups. "Players per side" is only an upper limit: Continue unlocks when
+ * each team has at least 2 players (up to the limit) and a captain.
  */
 export function MatchPlayers({ matchId }: { matchId: string }) {
   const router = useRouter();
@@ -141,7 +142,13 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
 
   const editable = isBeforeToss(match);
   const pps = match.players_per_side;
-  const ready = countA === pps && countB === pps && !!captainA && !!captainB;
+  const ready =
+    countA >= 2 &&
+    countB >= 2 &&
+    countA <= pps &&
+    countB <= pps &&
+    !!captainA &&
+    !!captainB;
   const canUseGuest = Boolean(guestName.trim()) && !busy;
   const pickedMax = Math.max(countA, countB);
   const sizeMin = Math.max(2, pickedMax);
@@ -451,7 +458,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
         <div>
           <h1 className="h-gold text-3xl">Pick players</h1>
           <p className="mt-1 text-[#f5efdf]/80">
-            {match.team_a_name} vs {match.team_b_name} · {formatOvers(match.overs)} ·{" "}
+            {match.team_a_name} vs {match.team_b_name} · {formatOvers(match.overs)} · up to{" "}
             {pps} players per side
           </p>
         </div>
@@ -484,7 +491,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
 
         <div className="rounded-xl bg-[#06231b]/50 p-4 ring-1 ring-white/10">
           <NumberStepper
-            label="Players per side"
+            label="Max players per side"
             value={pps}
             min={sizeMin}
             max={11}
@@ -494,7 +501,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
             hint={
               sizeMin > 2
                 ? `Can't go below ${sizeMin} while a team already has ${pickedMax} selected. Remove players to shrink further.`
-                : "Change the team size any time before the toss."
+                : "This is the upper limit. A team can play with fewer players — at least 2 are needed to start."
             }
           />
         </div>
@@ -676,7 +683,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
         </div>
         {!ready && (
           <p className="text-sm text-[#f5efdf]/65">
-            Fill both teams and choose a captain for each to continue.
+            Each team needs at least 2 players and a captain to continue.
           </p>
         )}
         <button

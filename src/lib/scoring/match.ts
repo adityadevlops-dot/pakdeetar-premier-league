@@ -120,6 +120,21 @@ export function rulesFromMatch(match: Match): InningsRules {
   };
 }
 
+/**
+ * How many players actually play for one team. "Players per side" is only an
+ * upper limit: a village team may pick fewer (for example 3 when the limit is
+ * 4). The all-out / last-man rules must use this real count, never the limit.
+ */
+export function squadSizeForTeam(
+  players: MatchPlayerOption[],
+  team: Side,
+  limit: number
+): number {
+  const picked = players.filter((p) => p.team === team).length;
+  if (picked <= 0) return limit;
+  return Math.min(picked, limit);
+}
+
 /** Find the line-up row for a player id or guest name (fallback for delivery rows without ids). */
 function resolveMp(
   players: MatchPlayerOption[],
@@ -189,6 +204,8 @@ export interface InningsSnapshot {
   /** State for the next delivery, including any next batter / bowler already chosen. */
   state: InningsState;
   openers: { strikerId: string; nonStrikerId: string; bowlerId: string };
+  /** Match rules with teamSize set to the batting team's real squad size. */
+  rules: InningsRules;
 }
 
 export interface MatchSnapshot {
@@ -210,6 +227,11 @@ function snapshotInnings(
     nonStrikerId: row.opener_non_striker_mp_id,
     bowlerId: row.opening_bowler_mp_id,
   };
+  // Use the real squad size of the team batting in this innings.
+  const inningsRules: InningsRules = {
+    ...rules,
+    teamSize: squadSizeForTeam(players, row.batting_team, rules.teamSize),
+  };
 
   const events: BallEvent[] = [];
   for (const ball of sorted) {
@@ -220,7 +242,7 @@ function snapshotInnings(
 
   let state: InningsState;
   try {
-    state = replayInnings(rules, openers, events, { target });
+    state = replayInnings(inningsRules, openers, events, { target });
   } catch (err) {
     console.error("Score replay failed:", err);
     throw new ScoringError(SCORE_LOAD_ERROR);
@@ -233,7 +255,7 @@ function snapshotInnings(
     bowlerId: row.bowler_mp_id,
   });
 
-  return { row, balls: sorted, events, state, openers };
+  return { row, balls: sorted, events, state, openers, rules: inningsRules };
 }
 
 /**

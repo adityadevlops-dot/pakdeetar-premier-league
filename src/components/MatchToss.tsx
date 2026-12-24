@@ -106,8 +106,10 @@ export function MatchToss({ matchId }: { matchId: string }) {
         setMatch(loadedMatch);
         setCaptains(nextCaptains);
         setLineupReady(
-          countA === loadedMatch.players_per_side &&
-            countB === loadedMatch.players_per_side &&
+          countA >= 2 &&
+            countB >= 2 &&
+            countA <= loadedMatch.players_per_side &&
+            countB <= loadedMatch.players_per_side &&
             Boolean(nextCaptains.A) &&
             Boolean(nextCaptains.B)
         );
@@ -267,7 +269,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
         <MatchSteps current={3} />
         <h1 className="h-gold text-3xl">Toss</h1>
         <p className="text-lg text-[#f5efdf]/80">
-          Both teams need to be full, with a captain each, before the coin toss.
+          Each team needs at least 2 players and a captain before the coin toss.
         </p>
         <Link href={`/match/${match.id}/players`} className="btn-primary w-full">
           Finish picking teams

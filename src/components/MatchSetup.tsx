@@ -93,7 +93,7 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
   const [teamA, setTeamA] = useState("Team A");
   const [teamB, setTeamB] = useState("Team B");
   const [overs, setOvers] = useState(10);
-  const [playersPerSide, setPlayersPerSide] = useState(11);
+  const [playersPerSide, setPlayersPerSide] = useState(4);
   const [rules, setRules] = useState<Record<RuleKey, boolean>>({
     last_man_bats: false,
     lbw_allowed: true,
@@ -346,11 +346,12 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
               />
             </div>
             <NumberStepper
-              label="Players per side"
+              label="Max players per side"
               value={playersPerSide}
               min={2}
               max={11}
               onChange={setPlayersPerSide}
+              hint="Upper limit only — teams can play with fewer players."
             />
           </div>
         </section>

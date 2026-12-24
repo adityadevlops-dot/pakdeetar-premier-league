@@ -90,7 +90,8 @@ type Panel =
   | { kind: "wicket_out"; type: WicketType }
   | { kind: "wicket_fielder"; type: WicketType; outBatter: OutBatter };
 
-const RUN_CHOICES = [0, 1, 2, 3, 4, 5, 6];
+// Village cricket is underarm and has no six: runs off the bat are 0 to 4 only.
+const RUN_CHOICES = [0, 1, 2, 3, 4];
 
 function replaceInnings(rows: InningsRow[], row: InningsRow): InningsRow[] {
   const exists = rows.some((r) => r.innings === row.innings);
@@ -812,7 +813,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
     let plan;
     try {
       plan = planBall({
-        rules: snap.rules,
+        rules: active.rules,
         innings,
         state,
         ballSeq: active.balls.length + 1,
@@ -1006,7 +1007,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
     let nextState: InningsState;
     try {
       nextState = stateForUndo(
-        snap.rules,
+        active.rules,
         active.openers,
         remainingEvents,
         innings === 2 ? active.state.target : null
@@ -1087,8 +1088,8 @@ export function MatchLive({ matchId }: { matchId: string }) {
       firstBattingTeam: first.row.batting_team,
       first: first.state,
       second: second.state,
-      chasingTeamSize: snap.rules.teamSize,
-      chasingAllOutAt: allOutAt(snap.rules),
+      chasingTeamSize: second.rules.teamSize,
+      chasingAllOutAt: allOutAt(second.rules),
     });
     const firstName = teamName(match, first.row.batting_team);
     const secondName = teamName(match, second.row.batting_team);
@@ -1329,7 +1330,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
       )}
 
       <ScoreStrip
-        rules={snap.rules}
+        rules={active.rules}
         innings={innings}
         snap={active}
         playerMap={playerMap}
@@ -1403,7 +1404,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
 
       {panel === null && ready && (
         <section className="card space-y-3 p-4 sm:p-5" aria-label="Scoring pad">
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-5 gap-2">
             {RUN_CHOICES.map((runs) => (
               <button
                 key={runs}
@@ -1490,7 +1491,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
             <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/60">
               Runs off the bat
             </p>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-5">
               {RUN_CHOICES.map((runs) => (
                 <ChoiceButton
                   key={runs}

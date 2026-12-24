@@ -357,11 +357,21 @@ function requireWholeNumber(value: number, label: string, min = 0): void {
   }
 }
 
+export interface ValidationOptions {
+  /**
+   * Village cricket is underarm and has no six: a new delivery can have at
+   * most 4 runs off the bat. Saved deliveries from older matches may still
+   * contain a 6, so replaying history may allow it.
+   */
+  allowOldSix?: boolean;
+}
+
 /** Check one delivery against the state and the village rules. */
 export function validateBall(
   state: InningsState,
   rules: InningsRules,
-  ball: BallEvent
+  ball: BallEvent,
+  options: ValidationOptions = {}
 ): void {
   if (state.endReason !== null) {
     throw new ScoringError("The innings is already over.");
@@ -388,7 +398,10 @@ export function validateBall(
 
   requireWholeNumber(ball.runs, "Runs off the bat");
   requireWholeNumber(ball.extraRuns, "Extra runs");
-  if (ball.runs > 6) throw new ScoringError("Runs off the bat can be at most 6.");
+  const maxBatRuns = options.allowOldSix ? 6 : 4;
+  if (ball.runs > maxBatRuns) {
+    throw new ScoringError(`Runs off the bat can be at most ${maxBatRuns}.`);
+  }
 
   const penalty = autoPenalty(ball.extraType, rules);
   switch (ball.extraType) {
@@ -439,8 +452,13 @@ export function validateBall(
  * Apply one delivery. Throws ScoringError if the ball is not valid for the
  * current state and rules. Never mutates the previous state.
  */
-export function applyBall(prev: InningsState, rules: InningsRules, ball: BallEvent): InningsState {
-  validateBall(prev, rules, ball);
+export function applyBall(
+  prev: InningsState,
+  rules: InningsRules,
+  ball: BallEvent,
+  options: ValidationOptions = {}
+): InningsState {
+  validateBall(prev, rules, ball, options);
 
   const illegal = isIllegalDelivery(ball.extraType);
   const legal = !illegal;
@@ -598,7 +616,7 @@ export function replayInnings(
       );
     }
 
-    state = applyBall(state, rules, ball);
+    state = applyBall(state, rules, ball, { allowOldSix: true });
   }
 
   return state;

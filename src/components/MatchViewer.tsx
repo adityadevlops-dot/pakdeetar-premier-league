@@ -247,6 +247,8 @@ function ScorecardTable({
   squad: MatchPlayerOption[];
 }) {
   const dnb = didNotBat(card, squad);
+  // Village cricket has no sixes; only show the 6s column for older matches that had one.
+  const showSixes = card.batting.some((line) => line.sixes > 0);
   return (
     <section className="card space-y-3 p-4 sm:p-5" aria-label={title}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -268,7 +270,7 @@ function ScorecardTable({
               <th className="px-1.5 py-1.5 text-right font-bold">R</th>
               <th className="px-1.5 py-1.5 text-right font-bold">B</th>
               <th className="px-1.5 py-1.5 text-right font-bold">4s</th>
-              <th className="px-1.5 py-1.5 text-right font-bold">6s</th>
+              {showSixes && <th className="px-1.5 py-1.5 text-right font-bold">6s</th>}
               <th className="py-1.5 pl-2 text-right font-bold">SR</th>
             </tr>
           </thead>
@@ -288,7 +290,9 @@ function ScorecardTable({
                 <td className="px-1.5 py-2 text-right font-extrabold text-[#f5efdf]">{line.runs}</td>
                 <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.balls}</td>
                 <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.fours}</td>
-                <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.sixes}</td>
+                {showSixes && (
+                  <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.sixes}</td>
+                )}
                 <td className="py-2 pl-2 text-right text-[#f5efdf]/85">
                   {line.strikeRate === null ? "—" : line.strikeRate.toFixed(1)}
                 </td>
@@ -297,14 +301,14 @@ function ScorecardTable({
             <tr className="border-t border-white/10">
               <td className="py-2 pr-2 font-semibold text-[#f5efdf]/80">Extras</td>
               <td className="px-1.5 py-2 text-right font-bold text-[#f5efdf]">{card.extras}</td>
-              <td colSpan={4} />
+              <td colSpan={showSixes ? 4 : 3} />
             </tr>
             <tr className="border-t border-white/10">
               <td className="py-2 pr-2 font-extrabold text-[#d4a84b]">Total</td>
               <td className="px-1.5 py-2 text-right font-extrabold text-[#d4a84b]">
                 {card.total}/{card.wickets}
               </td>
-              <td colSpan={4} className="py-2 pl-2 text-right text-xs text-[#f5efdf]/60">
+              <td colSpan={showSixes ? 4 : 3} className="py-2 pl-2 text-right text-xs text-[#f5efdf]/60">
                 {formatOvers(card.legalBalls)} overs
               </td>
             </tr>
@@ -637,7 +641,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
           </h1>
           <p className="mt-1 text-sm text-[#f5efdf]/65">
             {match.overs} over{match.overs === 1 ? "" : "s"} a side ·{" "}
-            {match.players_per_side} players a side
+            up to {match.players_per_side} players a side
           </p>
         </div>
         {(liveView || breakView) && !reconnecting && (
@@ -676,8 +680,8 @@ export function MatchViewer({ matchId }: { matchId: string }) {
             firstBattingTeam: first.row.batting_team,
             first: first.state,
             second: second.state,
-            chasingTeamSize: snap.rules.teamSize,
-            chasingAllOutAt: allOutAt(snap.rules),
+            chasingTeamSize: second.rules.teamSize,
+            chasingAllOutAt: allOutAt(second.rules),
           });
           const title =
             outcome.outcome === "tie"
@@ -731,7 +735,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
 
       {liveView && active && (
         <LiveScore
-          rules={snap.rules}
+          rules={active.rules}
           innings={second ? 2 : 1}
           snap={active}
           playerMap={playerMap}

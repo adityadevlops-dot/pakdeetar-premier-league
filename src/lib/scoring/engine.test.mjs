@@ -89,15 +89,15 @@ test("dot ball: no run, one legal ball, same striker", () => {
   assert.equal(s0.thisOver.length, 0);
 });
 
-test("strike rotates on odd runs (1, 3, 5) and not on even runs (2, 4, 6)", () => {
+test("strike rotates on odd runs (1, 3) and not on even runs (2, 4)", () => {
   const r = rules({ overs: 20 });
-  for (const runs of [1, 3, 5]) {
+  for (const runs of [1, 3]) {
     const s1 = deliver(start(), r, { runs })[0];
     assert.equal(s1.runs, runs);
     assert.equal(s1.strikerId, "ns", `${runs} run(s) should swap strike`);
     assert.equal(s1.nonStrikerId, "s");
   }
-  for (const runs of [2, 4, 6]) {
+  for (const runs of [2, 4]) {
     const s1 = deliver(start(), r, { runs })[0];
     assert.equal(s1.runs, runs);
     assert.equal(s1.strikerId, "s", `${runs} run(s) should keep strike`);
@@ -362,7 +362,9 @@ test("normal ball cannot carry extra runs and invalid numbers are rejected", () 
   assert.throws(() => deliver(start(), r, { runs: 2, extraRuns: 1 }), /extra runs/);
   assert.throws(() => deliver(start(), r, { runs: -1 }), /whole number/);
   assert.throws(() => deliver(start(), r, { runs: 1.5 }), /whole number/);
-  assert.throws(() => deliver(start(), r, { runs: 7 }), /at most 6/);
+  assert.throws(() => deliver(start(), r, { runs: 5 }), /at most 4/);
+  assert.throws(() => deliver(start(), r, { runs: 6 }), /at most 4/);
+  assert.equal(deliver(start(), r, { runs: 4 })[0].runs, 4);
 });
 
 test("wide and no-ball do not advance the over, then a legal ball does", () => {
@@ -679,11 +681,31 @@ test("chasing side wins as soon as it passes the target", () => {
   assert.throws(() => deliver(s, r), /already over/);
 });
 
-test("chasing side can win with a six when only 2 are needed (score passes target)", () => {
+test("chasing side can win with a four when only 2 are needed (score passes target)", () => {
   const r = rules({ overs: 2, teamSize: 4 });
-  const [s1] = deliver(createInningsState("s", "ns", "b", 2), r, { runs: 6 });
-  assert.equal(s1.runs, 6);
+  const [s1] = deliver(createInningsState("s", "ns", "b", 2), r, { runs: 4 });
+  assert.equal(s1.runs, 4);
   assert.equal(s1.endReason, "target");
+});
+
+test("saved deliveries with an old six still replay, but a new six is not allowed", () => {
+  const r = rules({ overs: 2, teamSize: 4 });
+  const events = [
+    {
+      id: "old-6",
+      batterId: "s",
+      nonStrikerId: "ns",
+      bowlerId: "b",
+      runs: 6,
+      extraType: "none",
+      extraRuns: 0,
+      wicket: null,
+    },
+  ];
+  const replayed = replayInnings(r, { strikerId: "s", nonStrikerId: "ns", bowlerId: "b" }, events);
+  assert.equal(replayed.runs, 6);
+  assert.equal(replayed.legalBalls, 1);
+  assert.throws(() => deliver(start(), r, { runs: 6 }), /at most 4/);
 });
 
 test("narrow loss: chasing side finishes short of the target", () => {
@@ -798,12 +820,12 @@ test("replay from openers reproduces every ball, including wickets, extras and o
 
   // ── Over 2 (p3 and ns batting, p4 bowls) ──
   push({ runs: 0 }); // legal 7
-  push({ extraType: "no_ball", extraRuns: 1, runs: 6 }); // illegal: 7 runs; free hit next
+  push({ extraType: "no_ball", extraRuns: 1, runs: 4 }); // illegal: 5 runs; free hit next
   push({ wicket: { type: "run_out", outBatter: "non_striker" } }); // legal 8: ns run out on the free hit
   s = withNextBatter(s, "p5"); // p5 takes the non-striker end
   push({ runs: 3 }); // legal 9: strike swaps to p5
   push({ runs: 2 }); // legal 10
-  push({ runs: 6 }); // legal 11
+  push({ runs: 4 }); // legal 11
   push({ runs: 0 }); // legal 12: over ends, strike swaps (p5 → p3)
   s = withNextBowler(s, "s"); // s (now bowling) takes the next over
 
@@ -813,7 +835,7 @@ test("replay from openers reproduces every ball, including wickets, extras and o
   push({ extraType: "no_ball", extraRuns: 2, runs: 0 }); // illegal: penalty + 1 bye; strike swaps; free hit next
   push({ runs: 1 }); // legal 14: one run off the bat; strike swaps back; free hit used up
 
-  const expectedRuns = 1 + 3 + 4 + 2 + 0 + 2 + 4 + 1 + 0 + 7 + 0 + 3 + 2 + 6 + 0 + 2 + 1 + 2 + 1;
+  const expectedRuns = 1 + 3 + 4 + 2 + 0 + 2 + 4 + 1 + 0 + 5 + 0 + 3 + 2 + 4 + 0 + 2 + 1 + 2 + 1;
   assert.equal(s.runs, expectedRuns);
   assert.equal(s.wickets, 2);
   assert.equal(s.legalBalls, 14);
