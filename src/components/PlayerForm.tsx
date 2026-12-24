@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Select, type SelectOption } from "@/components/Select";
 import { createClient, withTimeout } from "@/lib/supabase/client";
 import { friendlyError } from "@/lib/errors";
+import { PHOTO_TYPES, PhotoError, preparePhoto } from "@/lib/photo";
 import {
   initialsOf,
   type BattingHand,
@@ -23,15 +24,11 @@ const HAND_OPTIONS: readonly SelectOption<BattingHand>[] = [
   { value: "left", label: "Left-hand bat" },
 ];
 
-/** Browsers can display these; SVG is excluded on purpose (scripts inside SVG). */
-const PHOTO_TYPES: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/gif": "gif",
-  "image/avif": "avif",
-};
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB
+const PHOTO_ERROR_TEXT = {
+  "too-big": "That photo is larger than 5 MB. Please choose a smaller image.",
+  unsupported: "Please choose a JPG, PNG, WebP, GIF or AVIF image.",
+  unreadable: "Couldn't read that photo. Please try choosing it again or use a different photo.",
+} as const;
 
 export function PlayerForm({
   player,
@@ -49,6 +46,7 @@ export function PlayerForm({
   );
   const [bowlingStyle, setBowlingStyle] = useState(player?.bowling_style ?? "");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [converting, setConverting] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(
     player?.photo_url ?? null
   );
@@ -73,28 +71,33 @@ export function PlayerForm({
     }
   }
 
-  function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+  async function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    // Clear the input so the same photo can be picked again after an error.
+    e.target.value = "";
     if (!file) return;
 
-    if (!PHOTO_TYPES[file.type]) {
-      setError("Please choose a JPG, PNG, WebP, GIF or AVIF image.");
-      e.target.value = "";
-      return;
-    }
-    if (file.size > MAX_PHOTO_BYTES) {
-      setError("That photo is larger than 5 MB. Please choose a smaller image.");
-      e.target.value = "";
-      return;
-    }
-
-    releaseObjectUrl();
-    const url = URL.createObjectURL(file);
-    objectUrlRef.current = url;
-    setPreviewUrl(url);
-    setPhotoFile(file);
-    setRemovePhoto(false);
+    setConverting(true);
     setError(null);
+    try {
+      // iPhone gallery photos (HEIC) are made into a normal JPEG right here.
+      const prepared = await preparePhoto(file);
+      releaseObjectUrl();
+      const url = URL.createObjectURL(prepared);
+      objectUrlRef.current = url;
+      setPreviewUrl(url);
+      setPhotoFile(prepared);
+      setRemovePhoto(false);
+    } catch (err) {
+      if (err instanceof PhotoError) {
+        setError(PHOTO_ERROR_TEXT[err.problem]);
+      } else {
+        console.error("Photo pick failed:", err);
+        setError(PHOTO_ERROR_TEXT.unreadable);
+      }
+    } finally {
+      setConverting(false);
+    }
   }
 
   function clearPhoto() {
@@ -191,7 +194,11 @@ export function PlayerForm({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap gap-2">
-              <label htmlFor="p-photo" className="btn-ghost">
+              <label
+                htmlFor="p-photo"
+                className={`btn-ghost ${converting ? "pointer-events-none opacity-60" : ""}`}
+                aria-disabled={converting}
+              >
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -207,7 +214,7 @@ export function PlayerForm({
                   <path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Z" />
                   <circle cx="12" cy="13" r="3.2" />
                 </svg>
-                {previewUrl ? "Change photo" : "Upload photo"}
+                {converting ? "Preparing photo…" : previewUrl ? "Change photo" : "Upload photo"}
               </label>
               {previewUrl && (
                 <button type="button" onClick={clearPhoto} className="btn-ghost photo-remove">
@@ -216,9 +223,11 @@ export function PlayerForm({
               )}
             </div>
             <p className="mt-2 text-sm text-[#f5efdf]/70">
-              {photoFile
-                ? `Selected: ${photoFile.name}`
-                : "JPG, PNG or WebP, up to 5 MB. Square photos look best. No photo? Initials are shown instead."}
+              {converting
+                ? "Preparing your photo…"
+                : photoFile
+                  ? `Selected: ${photoFile.name}`
+                  : "Gallery se koi bhi photo — iPhone (HEIC) bhi — up to 5 MB. Square photos look best. Photo nahi? Initials dikhte hain."}
             </p>
           </div>
         </div>
@@ -226,9 +235,9 @@ export function PlayerForm({
           ref={fileInputRef}
           id="p-photo"
           type="file"
-          accept="image/*"
+          accept="image/*,.heic,.heif"
           aria-label="Choose player photo"
-          onChange={onPickPhoto}
+          onChange={(e) => void onPickPhoto(e)}
           className="sr-only"
         />
       </div>
@@ -279,10 +288,10 @@ export function PlayerForm({
 
       <div className="flex flex-wrap gap-3">
         <button
-          type="submit" disabled={busy}
+          type="submit" disabled={busy || converting}
           className="btn-primary flex-1"
         >
-          {busy ? "Saving…" : player ? "Save changes" : "Add player"}
+          {busy ? "Saving…" : converting ? "Preparing photo…" : player ? "Save changes" : "Add player"}
         </button>
         {onCancel && (
           <button

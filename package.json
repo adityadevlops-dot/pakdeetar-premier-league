@@ -7,11 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/scoring/engine.test.mjs src/lib/scoring/live.test.mjs src/lib/history.test.mjs"
+    "test": "node --test src/lib/scoring/engine.test.mjs src/lib/scoring/live.test.mjs src/lib/history.test.mjs src/lib/photo.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
+    "heic2any": "^0.0.4",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
