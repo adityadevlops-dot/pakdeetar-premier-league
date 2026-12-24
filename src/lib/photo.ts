@@ -110,16 +110,37 @@ async function toJpeg(
   return new File([blob], "player-photo.jpg", { type: "image/jpeg" });
 }
 
+type HeicConvert = (options: {
+  blob: Blob;
+  toType?: string;
+  quality?: number;
+  multiple?: boolean;
+}) => Promise<Blob | Blob[]>;
+
+/**
+ * Pick the converter function out of whatever a bundler hands back for the
+ * heic2any module (it is CommonJS: the function may sit at `default` or one
+ * level deeper). Exported so the shapes can be unit-tested.
+ */
+export function resolveHeicConverter(mod: unknown): HeicConvert | null {
+  let current: unknown = mod;
+  for (let depth = 0; depth < 4 && current; depth++) {
+    if (typeof current === "function") return current as HeicConvert;
+    if (typeof current === "object" && "default" in (current as object)) {
+      current = (current as { default?: unknown }).default;
+    } else {
+      break;
+    }
+  }
+  return null;
+}
+
 /** Last resort for HEIC on browsers that cannot read it themselves. */
 async function viaHeicConverter(file: Blob): Promise<Blob> {
   try {
     const mod = await import("heic2any");
-    const convert = (mod.default ?? mod) as unknown as (options: {
-      blob: Blob;
-      toType?: string;
-      quality?: number;
-      multiple?: boolean;
-    }) => Promise<Blob | Blob[]>;
+    const convert = resolveHeicConverter(mod);
+    if (!convert) throw new Error("no converter");
     const result = await convert({ blob: file, toType: "image/jpeg", quality: 0.9 });
     const blob = Array.isArray(result) ? result[0] : result;
     if (!blob) throw new Error("empty");

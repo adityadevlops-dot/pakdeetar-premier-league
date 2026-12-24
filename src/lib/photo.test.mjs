@@ -2,7 +2,14 @@
 // Run with: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isHeicFile, PHOTO_TYPES, MAX_PHOTO_BYTES, PhotoError, preparePhoto } from "./photo.ts";
+import {
+  isHeicFile,
+  PHOTO_TYPES,
+  MAX_PHOTO_BYTES,
+  PhotoError,
+  preparePhoto,
+  resolveHeicConverter,
+} from "./photo.ts";
 
 test("HEIC/HEIF photos are recognised by type and by name", () => {
   assert.equal(isHeicFile({ type: "image/heic", name: "IMG_0001.HEIC" }), true);
@@ -40,6 +47,16 @@ test("a ready photo over 5 MB is refused before any conversion", async () => {
     assert.equal(err.problem, "too-big");
     return true;
   });
+});
+
+test("the HEIC converter function is found whatever the bundler export shape is", () => {
+  const fn = async () => new Blob();
+  assert.equal(resolveHeicConverter(fn), fn);
+  assert.equal(resolveHeicConverter({ default: fn }), fn);
+  assert.equal(resolveHeicConverter({ default: { default: fn } }), fn);
+  assert.equal(resolveHeicConverter({}), null);
+  assert.equal(resolveHeicConverter(null), null);
+  assert.equal(resolveHeicConverter("not a function"), null);
 });
 
 test("a ready photo under 5 MB is passed through untouched", async () => {
