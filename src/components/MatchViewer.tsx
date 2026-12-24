@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { MatchScorecards } from "@/components/ScorecardTable";
+import { PlayAgainButton } from "@/components/PlayAgainButton";
 import { friendlyError } from "@/lib/errors";
 import { teamName, type LineupRow, type Match } from "@/lib/matches";
 import {
@@ -512,8 +513,9 @@ export function MatchViewer({ matchId }: { matchId: string }) {
       {updateLine}
 
       {abandoned && (
-        <section className="card p-5 text-center">
+        <section className="card space-y-3 p-5 text-center">
           <p className="text-lg font-bold text-[#f5efdf]">This match was abandoned.</p>
+          <PlayAgainButton matchId={matchId} />
         </section>
       )}
 
@@ -624,6 +626,8 @@ export function MatchViewer({ matchId }: { matchId: string }) {
           </p>
         </section>
       )}
+
+      {resultView && <PlayAgainButton matchId={matchId} />}
 
       {first && (
         <MatchScorecards

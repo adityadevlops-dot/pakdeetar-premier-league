@@ -80,6 +80,8 @@ function dismissalText(
       return fielder ? `run out (${fielder})` : "run out";
     case "hit_wicket":
       return `hit wicket b ${bowler}`;
+    case "rule_out":
+      return "rule out";
     case "retired_hurt":
       return "retired hurt";
     default:
@@ -159,6 +161,7 @@ export function scorecardForInnings(params: {
         ball.is_wicket &&
         ball.wicket_type &&
         ball.wicket_type !== "run_out" &&
+        ball.wicket_type !== "rule_out" &&
         ball.wicket_type !== "retired_hurt"
       ) {
         line.wickets += 1;

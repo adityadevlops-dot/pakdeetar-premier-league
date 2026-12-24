@@ -4,18 +4,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ScoringError,
+  WICKET_LABELS,
   allOutAt,
   allowedWicketTypes,
   applyBall,
   ballsLeft,
   battingFirst,
   bowlerOverCounts,
+  canDismissNonStriker,
   createInningsState,
+  describeBall,
   formatOvers,
   isReadyForBall,
   matchResult,
   needsBatter,
   needsBowler,
+  needsFielder,
   replayInnings,
   resumeInnings,
   runRate,
@@ -453,9 +457,57 @@ test("run out of the striker: new batter comes in on strike", () => {
   assert.deepEqual(s1.dismissedIds, ["s"]);
 });
 
+test("rule out: gully rule dismissal of the striker, one ball, no fielder", () => {
+  const r = rules();
+  assert.equal(WICKET_LABELS.rule_out, "Rule out");
+  assert.equal(needsFielder("rule_out"), false);
+  assert.equal(canDismissNonStriker("rule_out"), false);
+  assert.equal(allowedWicketTypes(r, start()).includes("rule_out"), true);
+
+  const [s1] = deliver(start(), r, {
+    wicket: { type: "rule_out", outBatter: "striker" },
+  });
+  assert.equal(s1.wickets, 1);
+  assert.equal(s1.runs, 0);
+  assert.equal(s1.legalBalls, 1);
+  assert.equal(s1.strikerId, null);
+  assert.equal(s1.nonStrikerId, "ns");
+  assert.deepEqual(s1.dismissedIds, ["s"]);
+  assert.equal(s1.thisOver[0].label, "RO");
+  assert.match(s1.thisOver[0].description, /Rule out/);
+  assert.match(
+    describeBall({
+      batterId: "s",
+      nonStrikerId: "ns",
+      bowlerId: "b",
+      runs: 0,
+      extraType: "none",
+      extraRuns: 0,
+      wicket: { type: "rule_out", outBatter: "striker" },
+    }),
+    /dot ball, Rule out/
+  );
+
+  // A free hit still allows only a run out.
+  let s = start();
+  s = deliver(s, rules({ freeHit: true }), {
+    extraType: "no_ball",
+    extraRuns: 1,
+  })[0];
+  assert.equal(s.freeHitActive, true);
+  assert.equal(allowedWicketTypes(r, s).includes("rule_out"), false);
+  assert.throws(
+    () =>
+      deliver(s, r, {
+        wicket: { type: "rule_out", outBatter: "striker" },
+      }),
+    /free hit/i
+  );
+});
+
 test("only a run out can dismiss the non-striker", () => {
   const r = rules();
-  for (const type of ["bowled", "caught", "stumped", "lbw", "hit_wicket", "retired_hurt"]) {
+  for (const type of ["bowled", "caught", "stumped", "lbw", "hit_wicket", "rule_out", "retired_hurt"]) {
     assert.throws(
       () =>
         deliver(start(), r, {

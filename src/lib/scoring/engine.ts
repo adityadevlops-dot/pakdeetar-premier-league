@@ -25,6 +25,7 @@ export type WicketType =
   | "stumped"
   | "lbw"
   | "hit_wicket"
+  | "rule_out"
   | "retired_hurt";
 export type OutBatter = "striker" | "non_striker";
 export type InningsEndReason = "all_out" | "overs" | "target";
@@ -252,7 +253,11 @@ export function withNextBowler(state: InningsState, bowlerId: string): InningsSt
 
 /** Short chip label for the over strip. */
 function chipFor(ball: BallEvent, penalty: number): string {
-  if (ball.wicket) return ball.wicket.type === "run_out" ? "R" : "W";
+  if (ball.wicket) {
+    if (ball.wicket.type === "run_out") return "R";
+    if (ball.wicket.type === "rule_out") return "RO";
+    return "W";
+  }
   switch (ball.extraType) {
     case "wide": {
       const added = ball.extraRuns - penalty;
@@ -309,6 +314,7 @@ export const WICKET_LABELS: Record<WicketType, string> = {
   stumped: "Stumped",
   lbw: "LBW",
   hit_wicket: "Hit wicket",
+  rule_out: "Rule out",
   retired_hurt: "Retired",
 };
 
@@ -332,6 +338,7 @@ export function allowedWicketTypes(
     "stumped",
     "lbw",
     "hit_wicket",
+    "rule_out",
     "retired_hurt",
   ];
   return all.filter((type) => {

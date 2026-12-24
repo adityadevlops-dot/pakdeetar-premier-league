@@ -226,7 +226,7 @@ export function PlayerForm({
           ref={fileInputRef}
           id="p-photo"
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+          accept="image/*"
           aria-label="Choose player photo"
           onChange={onPickPhoto}
           className="sr-only"

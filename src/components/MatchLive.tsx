@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { MatchScorecards } from "@/components/ScorecardTable";
+import { PlayAgainButton } from "@/components/PlayAgainButton";
 import { ensureScorerUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { teamName, type LineupRow, type Match, type MatchStatus } from "@/lib/matches";
@@ -761,7 +762,8 @@ export function MatchLive({ matchId }: { matchId: string }) {
             ? "This match was abandoned."
             : "This match hasn't started yet."}
         </p>
-        <Link href="/" className="btn-primary w-full">
+        {match.status === "abandoned" && <PlayAgainButton matchId={matchId} />}
+        <Link href="/" className={match.status === "abandoned" ? "btn-ghost w-full" : "btn-primary w-full"}>
           Back to Home
         </Link>
       </div>
@@ -1184,7 +1186,8 @@ export function MatchLive({ matchId }: { matchId: string }) {
               {busy ? "Working…" : "Undo last ball"}
             </button>
           )}
-          <Link href="/" className="btn-primary w-full">
+          <PlayAgainButton matchId={matchId} />
+          <Link href="/" className="btn-ghost w-full">
             Back to Home
           </Link>
         </div>
@@ -1471,14 +1474,32 @@ export function MatchLive({ matchId }: { matchId: string }) {
               </span>
             </button>
           </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setPanel({ kind: "wicket_type" })}
-            className="btn-danger min-h-16 w-full text-lg"
-          >
-            Wicket
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void recordBall({
+                  runs: 0,
+                  extraType: "none",
+                  extraRuns: 0,
+                  wicket: { type: "rule_out", outBatter: "striker", fielderId: null },
+                })
+              }
+              className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-[#d4a84b]/15 px-2 text-base font-extrabold text-[#d4a84b] ring-1 ring-[#d4a84b]/45 transition-colors hover:bg-[#d4a84b]/25 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span>Rule out</span>
+              <span className="text-[11px] font-semibold text-[#f5efdf]/65">one tap out</span>
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setPanel({ kind: "wicket_type" })}
+              className="btn-danger min-h-16 w-full text-lg"
+            >
+              Wicket
+            </button>
+          </div>
         </section>
       )}
 

@@ -305,10 +305,17 @@ export function MatchToss({ matchId }: { matchId: string }) {
         </div>
         {phase === "call" && isBeforeToss(match) && (
           <Link href={`/match/${match.id}/players`} className="btn-ghost">
-            Back to line-ups
+            Change players
           </Link>
         )}
       </div>
+
+      {phase === "call" && isBeforeToss(match) && (
+        <p className="rounded-xl bg-[#d4a84b]/10 px-4 py-3 text-sm text-[#f5efdf]/80 ring-1 ring-[#d4a84b]/30">
+          Both teams are already filled in. Need to add, remove or switch a player? Tap{" "}
+          <span className="font-bold text-[#d4a84b]">Change players</span> before the toss.
+        </p>
+      )}
 
       <MatchSteps current={3} />
 

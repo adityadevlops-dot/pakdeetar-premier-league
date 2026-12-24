@@ -8,7 +8,8 @@ import { NumberStepper } from "@/components/NumberStepper";
 import { Select, type SelectOption } from "@/components/Select";
 import { ensureScorerUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
-import { isBeforeToss, type Match } from "@/lib/matches";
+import { isBeforeToss, type Match, type Side } from "@/lib/matches";
+import { normalizeSavedTeam, type SavedTeam } from "@/lib/savedTeams";
 import { createClient, withTimeout } from "@/lib/supabase/client";
 
 type RuleKey =
@@ -104,6 +105,11 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
   const [maxOversEnabled, setMaxOversEnabled] = useState(false);
   const [maxOvers, setMaxOvers] = useState(2);
 
+  // Saved teams (made by an admin) can fill a team and its players in one tap.
+  const [savedTeams, setSavedTeams] = useState<SavedTeam[]>([]);
+  const [savedTeamA, setSavedTeamA] = useState("");
+  const [savedTeamB, setSavedTeamB] = useState("");
+
   const [lockedMatch, setLockedMatch] = useState<Match | null>(null);
   const [loading, setLoading] = useState(editing);
   const [fatal, setFatal] = useState<string | null>(null);
@@ -111,6 +117,58 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
   const [busy, setBusy] = useState(false);
 
   const oversOptions = useMemo(() => OVERS_OPTIONS, []);
+
+  useEffect(() => {
+    if (matchId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const supabase = createClient();
+        const { data, error: loadError } = await withTimeout(
+          supabase
+            .from("saved_teams")
+            .select(
+              "id, name, saved_team_players(player_id, guest_name, is_captain, created_at)"
+            )
+            .order("name", { ascending: true })
+        );
+        if (loadError) throw loadError;
+        if (!cancelled) {
+          setSavedTeams((data ?? []).map((row) => normalizeSavedTeam(row as never)));
+        }
+      } catch (err) {
+        // Saved teams are optional — the match can still be set up by hand.
+        console.error("Saved teams load failed:", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [matchId]);
+
+  const savedTeamOptions: SelectOption<string>[] = useMemo(
+    () => [
+      { value: "", label: savedTeams.length > 0 ? "Not a saved team" : "No saved teams yet" },
+      ...savedTeams.map((team) => ({
+        value: team.id,
+        label: `${team.name} (${team.members.length} player${team.members.length === 1 ? "" : "s"})`,
+      })),
+    ],
+    [savedTeams]
+  );
+
+  function pickSavedTeam(side: Side, id: string) {
+    if (side === "A") setSavedTeamA(id);
+    else setSavedTeamB(id);
+    const team = savedTeams.find((t) => t.id === id);
+    if (!team) return;
+    if (side === "A") setTeamA(team.name);
+    else setTeamB(team.name);
+    // Saved team players copy into the match, so the cap must fit them.
+    if (team.members.length > playersPerSide) {
+      setPlayersPerSide(Math.min(11, Math.max(playersPerSide, team.members.length)));
+    }
+  }
 
   useEffect(() => {
     if (!matchId) return;
@@ -181,6 +239,30 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
       return;
     }
 
+    const savedA = editing ? null : savedTeams.find((t) => t.id === savedTeamA) ?? null;
+    const savedB = editing ? null : savedTeams.find((t) => t.id === savedTeamB) ?? null;
+    if (savedA && savedA.members.length > playersPerSide) {
+      setError(
+        `${savedA.name} has ${savedA.members.length} players but max players per side is ${playersPerSide}. Raise the limit first.`
+      );
+      return;
+    }
+    if (savedB && savedB.members.length > playersPerSide) {
+      setError(
+        `${savedB.name} has ${savedB.members.length} players but max players per side is ${playersPerSide}. Raise the limit first.`
+      );
+      return;
+    }
+    const playersInA = new Set(
+      (savedA?.members ?? []).map((m) => m.player_id).filter((id): id is string => Boolean(id))
+    );
+    if ((savedB?.members ?? []).some((m) => m.player_id && playersInA.has(m.player_id))) {
+      setError(
+        "The same player is in both saved teams. Pick different teams or edit the saved teams first."
+      );
+      return;
+    }
+
     setBusy(true);
     setError(null);
     try {
@@ -228,6 +310,30 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
           .single()
       );
       if (insertError) throw insertError;
+
+      // Copy the chosen saved teams into the new match's line-up so the players
+      // screen opens pre-filled (and players can still be added/removed/switched).
+      const lineupEntries = [
+        ...(savedA?.members ?? []).map((m) => ({ ...m, team: "A" as const })),
+        ...(savedB?.members ?? []).map((m) => ({ ...m, team: "B" as const })),
+      ];
+      if (lineupEntries.length > 0) {
+        const { error: lineupError } = await withTimeout(
+          supabase.rpc("save_match_lineup", {
+            p_match_id: data.id,
+            p_entries: lineupEntries.map((e) => ({
+              player_id: e.player_id,
+              guest_name: e.guest_name,
+              team: e.team,
+              is_captain: e.is_captain,
+            })),
+          })
+        );
+        if (lineupError) {
+          // The match exists; the players screen can still be filled in by hand.
+          console.error("Saved team line-up copy failed:", lineupError);
+        }
+      }
       router.push(`/match/${data.id}/players`);
     } catch (err) {
       console.error("Match save failed:", err);
@@ -305,6 +411,38 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
       <form onSubmit={onSubmit} className="space-y-4">
         <section className="card space-y-4 p-5">
           <h2 className="text-xl font-bold text-[#d4a84b]">Teams</h2>
+          {!editing && savedTeams.length > 0 && (
+            <div className="space-y-2 rounded-xl bg-[#06231b]/50 p-4 ring-1 ring-white/10">
+              <p className="text-sm text-[#f5efdf]/75">
+                Pick a saved team to fill its name, players and captain automatically. You can
+                still add, remove or switch players on the next screen.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="saved-team-a" className="mb-1 block font-bold">
+                    Team A saved team
+                  </label>
+                  <Select
+                    id="saved-team-a"
+                    value={savedTeamA}
+                    options={savedTeamOptions}
+                    onChange={(value) => pickSavedTeam("A", value)}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="saved-team-b" className="mb-1 block font-bold">
+                    Team B saved team
+                  </label>
+                  <Select
+                    id="saved-team-b"
+                    value={savedTeamB}
+                    options={savedTeamOptions}
+                    onChange={(value) => pickSavedTeam("B", value)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="team-a" className="mb-1 block font-bold">Team A name</label>
