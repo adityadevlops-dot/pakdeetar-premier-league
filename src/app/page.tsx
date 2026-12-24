@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { LiveMatches } from "@/components/LiveMatches";
 import { MatchHistory } from "@/components/MatchHistory";
 
@@ -29,6 +30,8 @@ export default function Home() {
       >
         Start Match
       </Link>
+
+      <InstallAppButton />
 
       <div className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
         <Link

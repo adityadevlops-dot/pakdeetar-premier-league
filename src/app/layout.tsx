@@ -2,8 +2,25 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import Script from "next/script";
 import { PwaRegister } from "@/components/PwaRegister";
 import "./globals.css";
+
+/*
+ * Chrome fires `beforeinstallprompt` once the site is installable, often
+ * before React has loaded. Keeping it on `window` lets the "Download app"
+ * button open the browser's install popup on a single tap.
+ */
+const INSTALL_CAPTURE = `
+window.addEventListener("beforeinstallprompt", function (event) {
+  event.preventDefault();
+  window.__pplInstallPrompt = event;
+});
+window.addEventListener("appinstalled", function () {
+  window.__pplInstallPrompt = null;
+  window.dispatchEvent(new Event("ppl-installed"));
+});
+`;
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
@@ -21,6 +38,11 @@ export const metadata: Metadata = {
     title: "PPL Scoring",
     statusBarStyle: "black-translucent",
   },
+  // Older iPhones only look at this tag (Next emits the newer
+  // `mobile-web-app-capable` for `appleWebApp.capable`).
+  other: {
+    "apple-mobile-web-app-capable": "yes",
+  },
 };
 
 export const viewport: Viewport = {
@@ -31,6 +53,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <Script id="ppl-install-capture" strategy="beforeInteractive">
+          {INSTALL_CAPTURE}
+        </Script>
         <header className="border-b border-[#d4a84b]/30 bg-[#04150f]">
           <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3">
             <Link href="/" className="flex items-center gap-3">

@@ -5,13 +5,16 @@
  * network is down. Scores themselves are saved on the phone by the app
  * (localStorage), not here — this worker only keeps the app's own files.
  */
-const CACHE = "ppl-shell-v1";
+const CACHE = "ppl-shell-v2";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
   "/pakdeetar-premier-league-logo.svg",
   "/icon-192.png",
   "/icon-512.png",
+  "/icon-maskable-192.png",
+  "/icon-maskable-512.png",
+  "/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {
