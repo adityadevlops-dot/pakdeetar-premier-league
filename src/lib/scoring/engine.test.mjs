@@ -21,6 +21,7 @@ import {
   needsBowler,
   needsFielder,
   replayInnings,
+  requiredRunRate,
   resumeInnings,
   runRate,
   runsNeeded,
@@ -1183,6 +1184,17 @@ test("run rate, overs display, balls left and runs needed", () => {
   const s = deliver(createInningsState("s", "ns", "b", 15), r, { runs: 4 })[0];
   assert.equal(ballsLeft(r, s), 11);
   assert.equal(runsNeeded(s), 11);
+
+  // Required run rate: 11 runs from 11 balls is exactly 6 an over.
+  assert.equal(requiredRunRate(s, r), 6);
+  // 10 runs from 6 balls = 10 an over.
+  assert.equal(requiredRunRate({ ...s, runs: 5, legalBalls: 0 }, rules({ overs: 1 })), 10);
+  // First innings (no target) has no required rate.
+  assert.equal(requiredRunRate({ ...s, target: null }, r), null);
+  // Target already reached.
+  assert.equal(requiredRunRate({ ...s, runs: 15 }, r), null);
+  // No balls left.
+  assert.equal(requiredRunRate({ ...s, legalBalls: 12 }, r), null);
 });
 
 test("match result: chasing side wins by wickets", () => {

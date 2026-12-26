@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { MatchScorecards } from "@/components/ScorecardTable";
+import { ChaseSummary } from "@/components/ChaseSummary";
 import { EditMatchPanel } from "@/components/EditMatchPanel";
 import { PlayAgainButton } from "@/components/PlayAgainButton";
 import { ensureScorerUser } from "@/lib/auth";
@@ -39,6 +40,7 @@ import {
   needsBatter,
   needsBowler,
   needsFielder,
+  requiredRunRate,
   runRate,
   runsNeeded,
   selectableBowlers,
@@ -252,17 +254,18 @@ function ScoreStrip({
   const bowler = state.bowlerId ? playerMap.get(state.bowlerId) : undefined;
   const need = runsNeeded(state);
   const left = ballsLeft(rules, state);
+  const chasing = innings === 2 && requiredRunRate(state, rules) !== null;
   const bowlerOvers = state.bowlerId ? bowlerOverCounts(events)[state.bowlerId] ?? 0 : 0;
 
   return (
-    <section className="card space-y-4 p-4 sm:p-5" aria-label="Score">
+    <section className="card space-y-3 p-3 sm:space-y-4 sm:p-5" aria-label="Score">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="truncate text-base font-bold text-[#1e1912]">{battingName} batting</p>
           <p className="truncate text-xs text-[#1e1912]/60">vs {bowlingName}</p>
         </div>
         <p className="flex items-baseline gap-2">
-          <span className="text-4xl font-extrabold leading-none text-[#c8401f]" aria-live="polite">
+          <span className="score-num text-4xl font-extrabold leading-none text-[#c8401f]" aria-live="polite">
             {state.runs}
             <span className="text-[#1e1912]/60">/</span>
             {state.wickets}
@@ -273,24 +276,30 @@ function ScoreStrip({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 text-sm font-semibold">
-        <span className="rounded-lg bg-[#1e1912]/5 px-3 py-1.5 ring-1 ring-[#1e1912]/12">
-          Run rate {runRate(state).toFixed(2)}
-        </span>
-        {innings === 2 && need !== null && (
-          <span className="rounded-lg bg-[#c8401f]/15 px-3 py-1.5 text-[#c8401f] ring-1 ring-[#c8401f]/40">
-            Need {plural(need, "run")} from {plural(left, "ball")}
-          </span>
-        )}
-        {state.freeHitActive && (
-          <span className="rounded-lg bg-[#c8401f] px-3 py-1.5 font-extrabold text-[#fff7e8]">
-            Free hit
-          </span>
-        )}
-      </div>
+      {chasing && <ChaseSummary rules={rules} state={state} />}
+
+      {(!chasing || state.freeHitActive) && (
+        <div className="flex flex-wrap gap-2 text-sm font-semibold">
+          {!chasing && (
+            <span className="rounded-lg bg-[#1e1912]/5 px-3 py-1.5 ring-1 ring-[#1e1912]/12">
+              Run rate {runRate(state).toFixed(2)}
+            </span>
+          )}
+          {!chasing && innings === 2 && need !== null && (
+            <span className="rounded-lg bg-[#c8401f]/15 px-3 py-1.5 text-[#c8401f] ring-1 ring-[#c8401f]/40">
+              Need {plural(need, "run")} from {plural(left, "ball")}
+            </span>
+          )}
+          {state.freeHitActive && (
+            <span className="rounded-lg bg-[#c8401f] px-3 py-1.5 font-extrabold text-[#fff7e8]">
+              Free hit
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
+        <div className="flex items-center gap-2.5 rounded-xl bg-[#ece0c6]/70 p-2 ring-1 ring-[#1e1912]/12 sm:gap-3 sm:p-2.5">
           <PlayerAvatar name={striker?.name ?? "New batter"} photoUrl={striker?.photoUrl} size="sm" />
           <div className="min-w-0">
             <p className="truncate font-extrabold">{striker?.name ?? "Next batter"}</p>
@@ -299,7 +308,7 @@ function ScoreStrip({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
+        <div className="flex items-center gap-2.5 rounded-xl bg-[#ece0c6]/70 p-2 ring-1 ring-[#1e1912]/12 sm:gap-3 sm:p-2.5">
           {nonStriker ? (
             <PlayerAvatar name={nonStriker.name} photoUrl={nonStriker.photoUrl} size="sm" />
           ) : (
@@ -325,7 +334,7 @@ function ScoreStrip({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
+      <div className="flex items-center gap-2.5 rounded-xl bg-[#ece0c6]/70 p-2 ring-1 ring-[#1e1912]/12 sm:gap-3 sm:p-2.5">
         <PlayerAvatar name={bowler?.name ?? "New bowler"} photoUrl={bowler?.photoUrl} size="sm" />
         <div className="min-w-0">
           <p className="truncate font-extrabold">{bowler?.name ?? "Next bowler"}</p>
@@ -1256,7 +1265,10 @@ export function MatchLive({ matchId }: { matchId: string }) {
             {formatOvers(first.state.legalBalls)} overs · {reasonText}
           </p>
           <p className="mx-auto max-w-md rounded-xl bg-[#c8401f]/10 px-4 py-3 text-lg font-bold text-[#c8401f] ring-1 ring-[#c8401f]/30">
-            {bowlingName} need {plural(target, "run")} to win from {plural(snap.rules.overs, "over")}.
+            {bowlingName} need {plural(target, "run")} to win from {plural(snap.rules.overs, "over")}
+            <span className="mt-1 block text-sm font-semibold text-[#1e1912]/75">
+              Required rate {(target / snap.rules.overs).toFixed(2)} an over
+            </span>
           </p>
         </section>
         {scorecardBlock}
@@ -1356,25 +1368,28 @@ export function MatchLive({ matchId }: { matchId: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="mx-auto max-w-2xl space-y-3 pb-6 sm:space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-bold uppercase tracking-wider text-[#c8401f]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#c8401f] sm:text-sm">
             Innings {innings} · Live
           </p>
-          <h1 className="h-gold text-2xl sm:text-3xl">
+          <h1 className="h-gold text-xl sm:text-3xl">
             {match.team_a_name} vs {match.team_b_name}
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/match/${matchId}`} className="btn-ghost min-h-12 px-4 text-sm">
+        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <Link
+            href={`/match/${matchId}`}
+            className="btn-ghost px-2! text-[13px] whitespace-nowrap sm:px-4! sm:text-sm"
+          >
             Watch live
           </Link>
           <button
             type="button"
             onClick={() => setEditOpen((o) => !o)}
             aria-expanded={editOpen}
-            className="btn-ghost min-h-12 px-4 text-sm"
+            className="btn-ghost px-2! text-[13px] whitespace-nowrap sm:px-4! sm:text-sm"
           >
             Edit match
           </button>
@@ -1382,7 +1397,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
             type="button"
             onClick={() => void refreshScore()}
             disabled={busy}
-            className="btn-ghost min-h-12 px-4 text-sm"
+            className="btn-ghost px-2! text-[13px] whitespace-nowrap sm:px-4! sm:text-sm"
           >
             Refresh
           </button>
@@ -1407,8 +1422,6 @@ export function MatchLive({ matchId }: { matchId: string }) {
         battingName={battingName}
         bowlingName={bowlingName}
       />
-
-      {scorecardBlock}
 
       {panel === null && needsBatter(state) && slot && (
         <section className="card space-y-3 p-4 sm:p-5">
@@ -1673,6 +1686,8 @@ export function MatchLive({ matchId }: { matchId: string }) {
           </div>
         </PanelShell>
       )}
+
+      {scorecardBlock}
 
       <button
         type="button"

@@ -108,6 +108,16 @@ function scoreLines(row: LiveRow): string[] {
   return lines;
 }
 
+/** Chase line shown on the home card while the second innings is running. */
+function chaseLine(row: LiveRow): string | null {
+  const { match, first, second } = row;
+  if (!first || !second || match.status !== "innings_2") return null;
+  const need = first.runs + 1 - second.runs;
+  const left = match.overs * 6 - second.legalBalls;
+  if (need <= 0 || left <= 0) return null;
+  return `Need ${need} ${need === 1 ? "run" : "runs"} from ${left} ${left === 1 ? "ball" : "balls"} · rate ${((need * 6) / left).toFixed(2)}`;
+}
+
 /**
  * "Live now" list on the home page: matches in progress, with the score so
  * far. Anyone can tap a match to watch it, or to continue scoring.
@@ -196,6 +206,7 @@ export function LiveMatches() {
         <ul className="space-y-2">
           {rows.map((row) => {
             const lines = scoreLines(row);
+            const chase = chaseLine(row);
             return (
               <li key={row.match.id}>
                 <Link
@@ -218,6 +229,11 @@ export function LiveMatches() {
                         {text}
                       </span>
                     ))}
+                    {chase && (
+                      <span className="mt-1 inline-block rounded-md bg-[#1e1912] px-2 py-1 text-xs font-bold text-[#fff7e8]">
+                        {chase}
+                      </span>
+                    )}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-danger)]/90 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
                     <span aria-hidden="true" className="live-dot h-1.5 w-1.5 rounded-full bg-white" />

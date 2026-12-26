@@ -44,6 +44,13 @@
 
 html {
   background: var(--color-pitch);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Keep anchored sections clear of the sticky masthead. */
+  scroll-padding-top: 5rem;
+  -webkit-tap-highlight-color: transparent;
+  /* No accidental pull-to-refresh reload while scoring a ball. */
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -52,6 +59,21 @@ body {
   color: var(--color-cream);
   font-family: var(--font-sans), system-ui, sans-serif;
   min-height: 100dvh;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+
+/* Instant taps (no double-tap zoom delay) and no text selection on controls. */
+a,
+button,
+label,
+[role="button"],
+[role="switch"] {
+  touch-action: manipulation;
+}
+button {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* Paper wash: warm light from the top-left, a faint vermilion blush in the
@@ -256,8 +278,9 @@ h2 {
   right: 0;
   margin-top: 0.45rem;
   padding: 0.4rem;
-  max-height: 17rem;
+  max-height: min(17rem, 55dvh);
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: var(--input-radius);
   background: var(--color-pitch-2);
   box-shadow:

@@ -692,7 +692,10 @@ export function runsNeeded(state: InningsState): number | null {
 }
 
 /** Balls left in the innings under the overs limit. */
-export function ballsLeft(state: InningsRules, current: InningsState): number {
+export function ballsLeft(
+  state: Pick<InningsRules, "overs">,
+  current: Pick<InningsState, "legalBalls">
+): number {
   return Math.max(0, state.overs * BALLS_PER_OVER - current.legalBalls);
 }
 
@@ -700,6 +703,21 @@ export function ballsLeft(state: InningsRules, current: InningsState): number {
 export function runRate(state: Pick<InningsState, "runs" | "legalBalls">): number {
   if (state.legalBalls === 0) return 0;
   return (state.runs * BALLS_PER_OVER) / state.legalBalls;
+}
+
+/**
+ * Runs per over the chasing side needs from the balls left.
+ * null when this isn't a chase, the target is already reached, or no balls remain.
+ */
+export function requiredRunRate(
+  state: InningsState,
+  rules: Pick<InningsRules, "overs">
+): number | null {
+  const need = runsNeeded(state);
+  if (need === null || need <= 0) return null;
+  const left = ballsLeft(rules, state);
+  if (left <= 0) return null;
+  return (need * BALLS_PER_OVER) / left;
 }
 
 /** Result of a completed match derived from the two innings totals. */

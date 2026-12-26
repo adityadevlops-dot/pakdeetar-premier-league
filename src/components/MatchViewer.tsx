@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { MatchScorecards } from "@/components/ScorecardTable";
+import { ChaseSummary } from "@/components/ChaseSummary";
 import { PlayAgainButton } from "@/components/PlayAgainButton";
 import { friendlyError } from "@/lib/errors";
 import { teamName, type LineupRow, type Match } from "@/lib/matches";
@@ -13,6 +14,7 @@ import {
   bowlerOverCounts,
   formatOvers,
   matchResult,
+  requiredRunRate,
   runRate,
   runsNeeded,
 } from "@/lib/scoring/engine";
@@ -117,10 +119,11 @@ function LiveScore({
   const bowler = state.bowlerId ? playerMap.get(state.bowlerId) : undefined;
   const need = runsNeeded(state);
   const left = ballsLeft(rules, state);
+  const chasing = innings === 2 && requiredRunRate(state, rules) !== null;
   const bowlerOvers = state.bowlerId ? bowlerOverCounts(events)[state.bowlerId] ?? 0 : 0;
 
   return (
-    <section className="card space-y-4 p-4 sm:p-5" aria-label="Live score">
+    <section className="card space-y-3 p-3 sm:space-y-4 sm:p-5" aria-label="Live score">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="truncate text-base font-bold text-[#1e1912]">{battingName} batting</p>
@@ -138,24 +141,30 @@ function LiveScore({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 text-sm font-semibold">
-        <span className="rounded-lg bg-[#1e1912]/5 px-3 py-1.5 ring-1 ring-[#1e1912]/12">
-          Innings {innings} · Run rate {runRate(state).toFixed(2)}
-        </span>
-        {innings === 2 && need !== null && (
-          <span className="rounded-lg bg-[#c8401f]/15 px-3 py-1.5 text-[#c8401f] ring-1 ring-[#c8401f]/40">
-            Need {plural(need, "run")} from {plural(left, "ball")}
-          </span>
-        )}
-        {state.freeHitActive && (
-          <span className="rounded-lg bg-[#c8401f] px-3 py-1.5 font-extrabold text-[#fff7e8]">
-            Free hit
-          </span>
-        )}
-      </div>
+      {chasing && <ChaseSummary rules={rules} state={state} />}
+
+      {(!chasing || state.freeHitActive) && (
+        <div className="flex flex-wrap gap-2 text-sm font-semibold">
+          {!chasing && (
+            <span className="rounded-lg bg-[#1e1912]/5 px-3 py-1.5 ring-1 ring-[#1e1912]/12">
+              Innings {innings} · Run rate {runRate(state).toFixed(2)}
+            </span>
+          )}
+          {!chasing && innings === 2 && need !== null && (
+            <span className="rounded-lg bg-[#c8401f]/15 px-3 py-1.5 text-[#c8401f] ring-1 ring-[#c8401f]/40">
+              Need {plural(need, "run")} from {plural(left, "ball")}
+            </span>
+          )}
+          {state.freeHitActive && (
+            <span className="rounded-lg bg-[#c8401f] px-3 py-1.5 font-extrabold text-[#fff7e8]">
+              Free hit
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
+        <div className="flex items-center gap-2.5 rounded-xl bg-[#ece0c6]/70 p-2 ring-1 ring-[#1e1912]/12 sm:gap-3 sm:p-2.5">
           <PlayerAvatar name={striker?.name ?? "New batter"} photoUrl={striker?.photoUrl} size="sm" />
           <div className="min-w-0">
             <p className="truncate font-extrabold">{striker?.name ?? "Next batter"}</p>
@@ -164,7 +173,7 @@ function LiveScore({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
+        <div className="flex items-center gap-2.5 rounded-xl bg-[#ece0c6]/70 p-2 ring-1 ring-[#1e1912]/12 sm:gap-3 sm:p-2.5">
           {nonStriker ? (
             <PlayerAvatar name={nonStriker.name} photoUrl={nonStriker.photoUrl} size="sm" />
           ) : (
@@ -190,7 +199,7 @@ function LiveScore({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
+      <div className="flex items-center gap-2.5 rounded-xl bg-[#ece0c6]/70 p-2 ring-1 ring-[#1e1912]/12 sm:gap-3 sm:p-2.5">
         <PlayerAvatar name={bowler?.name ?? "New bowler"} photoUrl={bowler?.photoUrl} size="sm" />
         <div className="min-w-0">
           <p className="truncate font-extrabold">{bowler?.name ?? "Next bowler"}</p>
@@ -490,11 +499,11 @@ export function MatchViewer({ matchId }: { matchId: string }) {
   else if (active) phaseLabel = `Innings ${second ? 2 : 1} · Live`;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-6">
+    <div className="mx-auto max-w-2xl space-y-3 pb-6 sm:space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-bold uppercase tracking-wider text-[#c8401f]">{phaseLabel}</p>
-          <h1 className="h-gold text-2xl sm:text-3xl">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#c8401f] sm:text-sm">{phaseLabel}</p>
+          <h1 className="h-gold text-xl sm:text-3xl">
             {match.team_a_name} vs {match.team_b_name}
           </h1>
           <p className="mt-1 text-sm text-[#1e1912]/65">
@@ -622,12 +631,17 @@ export function MatchViewer({ matchId }: { matchId: string }) {
           </p>
           <p className="mx-auto max-w-md rounded-xl bg-[#c8401f]/10 px-4 py-3 text-lg font-bold text-[#c8401f] ring-1 ring-[#c8401f]/30">
             {teamName(match, first.row.bowling_team)} need {plural(first.state.runs + 1, "run")} to
-            win from {plural(snap.rules.overs, "over")}.
+            win from {plural(snap.rules.overs, "over")}
+            <span className="mt-1 block text-sm font-semibold text-[#1e1912]/75">
+              Required rate {((first.state.runs + 1) / snap.rules.overs).toFixed(2)} an over
+            </span>
           </p>
         </section>
       )}
 
       {resultView && <PlayAgainButton matchId={matchId} />}
+
+      {canScore && <ScoreFromHere matchId={matchId} />}
 
       {first && (
         <MatchScorecards
@@ -638,8 +652,6 @@ export function MatchViewer({ matchId }: { matchId: string }) {
           second={second}
         />
       )}
-
-      {canScore && <ScoreFromHere matchId={matchId} />}
 
       <Link href="/" className="btn-ghost w-full">
         Back to Home
