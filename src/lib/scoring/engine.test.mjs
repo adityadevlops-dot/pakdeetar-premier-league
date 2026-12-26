@@ -1259,3 +1259,124 @@ test("createInningsState validates the openers", () => {
   assert.throws(() => createInningsState("", "ns", "b"), /Choose both/);
   assert.throws(() => createInningsState("s", "s", "b"), /different/);
 });
+
+// ── Over strip: every delivery keeps its own chip ──────────────────────────
+test("consecutive wides and no-balls each keep their own chip in the over strip", () => {
+  const r = rules({ overs: 10, freeHit: false });
+  let s = start();
+  s = deliver(s, r, { extraType: "wide", extraRuns: 1 })[0];
+  assert.deepEqual(s.thisOver.map((b) => b.label), ["wd"]);
+  s = deliver(s, r, { extraType: "wide", extraRuns: 2 })[0];
+  assert.deepEqual(s.thisOver.map((b) => b.label), ["wd", "wd+1"]);
+  s = deliver(s, r, { extraType: "no_ball", extraRuns: 1, runs: 2 })[0];
+  assert.deepEqual(s.thisOver.map((b) => b.label), ["wd", "wd+1", "nb+2"]);
+  // A legal ball after the extras is added to the same over, never replacing them.
+  s = deliver(s, r, { runs: 1 })[0];
+  assert.deepEqual(s.thisOver.map((b) => b.label), ["wd", "wd+1", "nb+2", "1"]);
+  assert.equal(s.legalBalls, 1);
+  assert.equal(s.ballInOver, 1);
+
+  // Finish the over: 6 legal balls in total, with every chip still shown.
+  for (let i = 0; i < 5; i += 1) s = dot(s, r);
+  assert.equal(s.thisOver.length, 9);
+  assert.deepEqual(s.thisOver.map((b) => b.label), ["wd", "wd+1", "nb+2", "1", "0", "0", "0", "0", "0"]);
+  assert.equal(s.ballInOver, 0);
+  assert.equal(needsBowler(s), true);
+
+  // The next over starts fresh, even when it opens with illegal deliveries.
+  s = withNextBowler(s, "b2");
+  s = deliver(s, r, { extraType: "wide", extraRuns: 1 })[0];
+  s = deliver(s, r, { extraType: "wide", extraRuns: 1 })[0];
+  s = deliver(s, r, { extraType: "no_ball", extraRuns: 1 })[0];
+  s = deliver(s, r, { runs: 0 })[0];
+  assert.deepEqual(s.thisOver.map((b) => b.label), ["wd", "wd", "nb", "0"]);
+  assert.equal(s.legalBalls, 7);
+  assert.equal(s.thisOver.length, 4);
+});
+
+test("extras-only over: wides and no-balls keep adding up until 6 legal balls", () => {
+  const r = rules({ overs: 10, wideRuns: false });
+  let s = start();
+  s = deliver(s, r, { extraType: "wide", extraRuns: 0 })[0];
+  s = deliver(s, r, { extraType: "no_ball", extraRuns: 0 })[0];
+  s = deliver(s, r, { extraType: "no_ball", extraRuns: 0, runs: 1 })[0];
+  assert.deepEqual(s.thisOver.map((b) => b.label), ["wd", "nb", "nb+1"]);
+  assert.equal(s.legalBalls, 0);
+  assert.equal(s.ballInOver, 0);
+  assert.equal(s.bowlerId, "b", "the same bowler keeps re-bowling");
+});
+
+// ── Replay stays valid when a team adds a player mid-match ─────────────────
+test("saved deliveries replay with the last batter alone even after the squad grows", () => {
+  const openers = { strikerId: "s", nonStrikerId: "ns", bowlerId: "b" };
+  const balls = [
+    {
+      id: "r1",
+      batterId: "s",
+      nonStrikerId: "ns",
+      bowlerId: "b",
+      runs: 0,
+      extraType: "none",
+      extraRuns: 0,
+      wicket: { type: "bowled", outBatter: "striker" },
+    },
+    { id: "r2", batterId: "ns", nonStrikerId: null, bowlerId: "b", runs: 1, extraType: "none", extraRuns: 0, wicket: null },
+    { id: "r3", batterId: "ns", nonStrikerId: null, bowlerId: "b", runs: 2, extraType: "none", extraRuns: 0, wicket: null },
+  ];
+  for (const teamSize of [2, 3, 4]) {
+    const s = replayInnings(rules({ overs: 5, teamSize, lastManBats: true }), openers, balls);
+    assert.equal(s.loneBatter, true, `team size ${teamSize}`);
+    assert.equal(s.strikerId, "ns");
+    assert.equal(s.nonStrikerId, null);
+    assert.equal(s.runs, 3);
+    assert.equal(s.wickets, 1);
+    assert.equal(s.endReason, null);
+    assert.equal(isReadyForBall(s), true);
+  }
+});
+
+test("an all-out innings still replays as all out after a player is added later", () => {
+  const openers = { strikerId: "s", nonStrikerId: "ns", bowlerId: "b" };
+  const balls = [
+    {
+      id: "a1",
+      batterId: "s",
+      nonStrikerId: "ns",
+      bowlerId: "b",
+      runs: 0,
+      extraType: "none",
+      extraRuns: 0,
+      wicket: { type: "bowled", outBatter: "striker" },
+    },
+    {
+      id: "a2",
+      batterId: "ns",
+      nonStrikerId: null,
+      bowlerId: "b",
+      runs: 2,
+      extraType: "none",
+      extraRuns: 0,
+      wicket: null,
+    },
+    {
+      id: "a3",
+      batterId: "ns",
+      nonStrikerId: null,
+      bowlerId: "b",
+      runs: 0,
+      extraType: "none",
+      extraRuns: 0,
+      wicket: { type: "bowled", outBatter: "striker" },
+    },
+  ];
+  const two = replayInnings(rules({ overs: 5, teamSize: 2, lastManBats: true }), openers, balls);
+  assert.equal(two.endReason, "all_out");
+  assert.equal(two.runs, 2);
+
+  // A third player joins after the innings was saved: the old deliveries are
+  // unchanged, so the innings still reads as all out with the same score.
+  const three = replayInnings(rules({ overs: 5, teamSize: 3, lastManBats: true }), openers, balls);
+  assert.equal(three.endReason, "all_out");
+  assert.equal(three.runs, 2);
+  assert.equal(three.wickets, 2);
+});

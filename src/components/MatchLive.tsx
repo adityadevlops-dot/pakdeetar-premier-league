@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MatchSteps } from "@/components/MatchSteps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { MatchScorecards } from "@/components/ScorecardTable";
+import { EditMatchPanel } from "@/components/EditMatchPanel";
 import { PlayAgainButton } from "@/components/PlayAgainButton";
 import { ensureScorerUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
@@ -384,6 +385,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [showScorecard, setShowScorecard] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const aliveRef = useRef(true);
   const busyRef = useRef(false);
   const loadedRef = useRef<RawLoaded | null>(null);
@@ -752,6 +754,29 @@ export function MatchLive({ matchId }: { matchId: string }) {
   const first = snap.first;
   const second = snap.second;
   const playerMap = built.playerMap;
+
+  // Fewest overs the match can be set to from "Edit match": the overs already
+  // bowled in the furthest innings can never be taken away.
+  const legalByInnings = new Map<number, number>();
+  for (const ball of viewData.ballRows) {
+    if (ball.is_legal_ball) {
+      legalByInnings.set(ball.innings, (legalByInnings.get(ball.innings) ?? 0) + 1);
+    }
+  }
+  const maxLegalBalls = Math.max(0, ...Array.from(legalByInnings.values()));
+  const minOvers = Math.max(1, Math.ceil(maxLegalBalls / 6));
+  // Editing waits while scoring taps are still on their way to the server.
+  const editLocked = busy || pending.length > 0;
+  const editPanel = editOpen ? (
+    <EditMatchPanel
+      match={match}
+      players={players}
+      minOvers={minOvers}
+      locked={editLocked}
+      onClose={() => setEditOpen(false)}
+      onChanged={reconcile}
+    />
+  ) : null;
 
   if (match.status === "abandoned" || !first) {
     return (
@@ -1235,6 +1260,17 @@ export function MatchLive({ matchId }: { matchId: string }) {
           </p>
         </section>
         {scorecardBlock}
+        {match.status === "break" && (
+          <button
+            type="button"
+            onClick={() => setEditOpen((o) => !o)}
+            aria-expanded={editOpen}
+            className="btn-ghost w-full"
+          >
+            {editOpen ? "Close edit" : "Edit match"}
+          </button>
+        )}
+        {editPanel}
         <div className="grid gap-2">
           {match.status === "break" && (
             <Link href={`/match/${matchId}/openers`} className="btn-primary w-full">
@@ -1336,6 +1372,14 @@ export function MatchLive({ matchId }: { matchId: string }) {
           </Link>
           <button
             type="button"
+            onClick={() => setEditOpen((o) => !o)}
+            aria-expanded={editOpen}
+            className="btn-ghost min-h-12 px-4 text-sm"
+          >
+            Edit match
+          </button>
+          <button
+            type="button"
             onClick={() => void refreshScore()}
             disabled={busy}
             className="btn-ghost min-h-12 px-4 text-sm"
@@ -1352,6 +1396,8 @@ export function MatchLive({ matchId }: { matchId: string }) {
           {error}
         </p>
       )}
+
+      {editPanel}
 
       <ScoreStrip
         rules={active.rules}

@@ -1,7 +1,27 @@
 import { teamName, type Match } from "@/lib/matches";
 import { formatOvers } from "@/lib/scoring/engine";
 import type { BallRow, InningsSnapshot, MatchPlayerOption } from "@/lib/scoring/match";
-import { didNotBat, scorecardForInnings, type InningsCard } from "@/lib/scoring/scorecard";
+import {
+  didNotBat,
+  scorecardForInnings,
+  type InningsCard,
+  type OverChip,
+} from "@/lib/scoring/scorecard";
+
+/** Ball chip colours — same language as the live "This over" strip. */
+function chipClass(chip: OverChip): string {
+  const base =
+    "flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-extrabold";
+  if (chip.wicket) return `${base} bg-[var(--color-danger)] text-white ring-1 ring-red-400/50`;
+  if (!chip.legal) return `${base} bg-white/5 text-[#d4a84b] ring-1 ring-[#d4a84b]/50`;
+  if (chip.runs >= 4) return `${base} bg-[#d4a84b] text-[#06231b]`;
+  if (chip.runs === 0) return `${base} bg-white/10 text-[#f5efdf]/85 ring-1 ring-white/15`;
+  return `${base} bg-[#114232] text-[#f5efdf] ring-1 ring-white/20`;
+}
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
 
 export function ScorecardTable({
   title,
@@ -93,11 +113,14 @@ export function ScorecardTable({
           <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">
             Bowling
           </p>
-          <table className="w-full min-w-[240px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[290px] border-collapse text-left text-sm">
             <thead>
               <tr className="text-xs uppercase tracking-wider text-[#f5efdf]/55">
                 <th className="py-1.5 pr-2 font-bold">Bowler</th>
                 <th className="px-1.5 py-1.5 text-right font-bold">O</th>
+                <th className="px-1.5 py-1.5 text-right font-bold" title="Every ball bowled, including wides and no-balls">
+                  B
+                </th>
                 <th className="px-1.5 py-1.5 text-right font-bold">R</th>
                 <th className="px-1.5 py-1.5 text-right font-bold">W</th>
                 <th className="py-1.5 pl-2 text-right font-bold">Econ</th>
@@ -110,6 +133,9 @@ export function ScorecardTable({
                   <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">
                     {formatOvers(line.balls)}
                   </td>
+                  <td className="px-1.5 py-2 text-right font-semibold text-[#f5efdf]">
+                    {line.totalBalls}
+                  </td>
                   <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.runs}</td>
                   <td className="px-1.5 py-2 text-right font-extrabold text-[#f5efdf]">
                     {line.wickets}
@@ -121,6 +147,54 @@ export function ScorecardTable({
               ))}
             </tbody>
           </table>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#f5efdf]/55">
+            O = overs from legal balls · B = every ball bowled (wides and no-balls included)
+          </p>
+        </div>
+      )}
+
+      {card.overs.length > 0 && (
+        <div>
+          <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">
+            Over by over
+          </p>
+          <ol className="space-y-2">
+            {card.overs.map((over) => (
+              <li
+                key={over.overNo}
+                className="rounded-xl bg-black/20 px-3 py-2.5 ring-1 ring-white/10"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                  <p className="text-sm font-bold text-[#f5efdf]">
+                    Over {over.overNo}
+                    <span className="font-semibold text-[#f5efdf]/70"> · {over.bowlerName}</span>
+                  </p>
+                  <p className="text-xs font-semibold text-[#f5efdf]/65">
+                    {plural(over.runs, "run")} · {plural(over.totalBalls, "ball")}
+                    {over.totalBalls !== over.legalBalls
+                      ? ` (${over.legalBalls} legal)`
+                      : ""}
+                    {over.wickets > 0 ? ` · ${over.wickets}W` : ""}
+                  </p>
+                </div>
+                <ol
+                  className="mt-2 flex flex-wrap gap-1.5"
+                  aria-label={`Over ${over.overNo} balls`}
+                >
+                  {over.chips.map((chip, index) => (
+                    <li
+                      key={index}
+                      title={chip.description}
+                      aria-label={chip.description}
+                      className={chipClass(chip)}
+                    >
+                      {chip.label}
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ol>
         </div>
       )}
     </section>
@@ -146,6 +220,7 @@ export function MatchScorecards({
       inningsRow: snap.row,
       balls: ballRows.filter((b) => b.innings === snap.row.innings),
       players,
+      wideRuns: snap.rules.wideRuns,
     });
   const firstCard = first ? cardFor(first) : null;
   const secondCard = second ? cardFor(second) : null;

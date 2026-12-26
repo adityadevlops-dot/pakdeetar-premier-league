@@ -514,7 +514,10 @@ export function applyBall(
   // 5. Innings end: target reached, all out, or overs finished.
   const runs = prev.runs + total;
   const targetReached = prev.target !== null && runs >= prev.target;
-  const allOut = wickets >= allOutAt(rules);
+  // A wicket that leaves nobody at the crease ends the innings too. That can
+  // only differ from allOutAt when the squad grew after the innings was saved.
+  const nobodyLeft = Boolean(ball.wicket) && striker === null && nonStriker === null;
+  const allOut = wickets >= allOutAt(rules) || nobodyLeft;
   const oversDone = legalBalls >= rules.overs * BALLS_PER_OVER;
   const endReason: InningsEndReason | null = targetReached
     ? "target"
@@ -531,9 +534,6 @@ export function applyBall(
     if (battersLeft === 1) {
       // Village rule: the last batter bats alone and always keeps strike.
       loneBatter = true;
-      if (striker === null && nonStriker === null) {
-        throw new ScoringError("No batter is left for the next ball.");
-      }
       if (striker === null) {
         striker = nonStriker;
         nonStriker = null;
@@ -551,7 +551,10 @@ export function applyBall(
     rules.freeHit &&
     (ball.extraType === "no_ball" || (prev.freeHitActive && illegal));
 
-  const freshOver = prev.ballInOver === 0 && prev.thisOver.length > 0;
+  // A new over starts only after the previous one had its 6 legal balls.
+  // Wides and no-balls do not end an over (ballInOver stays 0), so they must
+  // be appended to the same over instead of wiping the chips already shown.
+  const freshOver = prev.thisOver.filter((chip) => chip.legal).length >= BALLS_PER_OVER;
   const chip: OverBall = {
     id: ball.id ?? `${prev.legalBalls}-${prev.thisOver.length}-${total}-${ball.wicket ? "w" : "n"}`,
     label: chipFor(ball, penalty),
@@ -605,9 +608,20 @@ export function replayInnings(
 
     // After a wicket the next ball's striker / partner tells us who came in.
     if (needsBatter(state)) {
-      if (state.strikerId === null) {
+      const wantStriker = state.strikerId === null;
+      // The saved delivery itself says who was batting. A delivery with no
+      // non-striker means the last batter was batting alone at the time (the
+      // squad may have grown since), so rebuild that lone-batter state.
+      const lone =
+        nextPartner === null &&
+        (wantStriker
+          ? nextBatter === state.nonStrikerId
+          : nextBatter === state.strikerId);
+      if (lone) {
+        state = { ...state, strikerId: nextBatter, nonStrikerId: null, loneBatter: true };
+      } else if (wantStriker) {
         state = withNextBatter(state, nextBatter);
-      } else if (state.nonStrikerId === null) {
+      } else {
         state = withNextBatter(state, nextPartner ?? nextBatter);
       }
     }
