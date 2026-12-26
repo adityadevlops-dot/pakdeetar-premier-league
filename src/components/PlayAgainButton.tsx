@@ -62,7 +62,7 @@ export function PlayAgainButton({
       >
         {busy ? "Setting up the rematch…" : "Play again"}
       </button>
-      <p className="text-center text-sm text-[#f5efdf]/65">
+      <p className="text-center text-sm text-[#1e1912]/65">
         Same teams, players and rules — straight to the toss. You can still change players before
         the coin is flipped.
       </p>

@@ -11,12 +11,12 @@ import {
 /** Ball chip colours — same language as the live "This over" strip. */
 function chipClass(chip: OverChip): string {
   const base =
-    "flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-extrabold";
-  if (chip.wicket) return `${base} bg-[var(--color-danger)] text-white ring-1 ring-red-400/50`;
-  if (!chip.legal) return `${base} bg-white/5 text-[#d4a84b] ring-1 ring-[#d4a84b]/50`;
-  if (chip.runs >= 4) return `${base} bg-[#d4a84b] text-[#06231b]`;
-  if (chip.runs === 0) return `${base} bg-white/10 text-[#f5efdf]/85 ring-1 ring-white/15`;
-  return `${base} bg-[#114232] text-[#f5efdf] ring-1 ring-white/20`;
+    "flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-extrabold";
+  if (chip.wicket) return `${base} bg-[var(--color-danger)] text-[#fff7e8] ring-1 ring-[#1e1912]`;
+  if (!chip.legal) return `${base} bg-[#fffaf0] text-[#c8401f] ring-1 ring-[#c8401f]`;
+  if (chip.runs >= 4) return `${base} bg-[#c8401f] text-[#fff7e8]`;
+  if (chip.runs === 0) return `${base} bg-[#1e1912]/8 text-[#1e1912]/85 ring-1 ring-[#1e1912]/25`;
+  return `${base} bg-[#e2d3b2] text-[#1e1912] ring-1 ring-[#1e1912]/25`;
 }
 
 function plural(count: number, word: string): string {
@@ -38,11 +38,11 @@ export function ScorecardTable({
   return (
     <section className="card space-y-3 p-4 sm:p-5" aria-label={title}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold text-[#d4a84b]">{title}</h2>
-        <p className="text-lg font-extrabold text-[#f5efdf]">
+        <h2 className="text-lg font-bold text-[#c8401f]">{title}</h2>
+        <p className="text-lg font-extrabold text-[#1e1912]">
           {card.total}
-          <span className="text-[#f5efdf]/60">/{card.wickets}</span>{" "}
-          <span className="text-sm font-semibold text-[#f5efdf]/65">
+          <span className="text-[#1e1912]/60">/{card.wickets}</span>{" "}
+          <span className="text-sm font-semibold text-[#1e1912]/65">
             ({formatOvers(card.legalBalls)} ov)
           </span>
         </p>
@@ -51,7 +51,7 @@ export function ScorecardTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[300px] border-collapse text-left text-sm">
           <thead>
-            <tr className="text-xs uppercase tracking-wider text-[#f5efdf]/55">
+            <tr className="text-xs uppercase tracking-wider text-[#1e1912]/55">
               <th className="py-1.5 pr-2 font-bold">Batter</th>
               <th className="px-1.5 py-1.5 text-right font-bold">R</th>
               <th className="px-1.5 py-1.5 text-right font-bold">B</th>
@@ -62,39 +62,39 @@ export function ScorecardTable({
           </thead>
           <tbody>
             {card.batting.map((line) => (
-              <tr key={line.mpId} className="border-t border-white/10 align-top">
+              <tr key={line.mpId} className="border-t border-[#1e1912]/12 align-top">
                 <td className="py-2 pr-2">
-                  <span className="block font-bold text-[#f5efdf]">{line.name}</span>
+                  <span className="block font-bold text-[#1e1912]">{line.name}</span>
                   <span
                     className={`block text-xs ${
-                      line.notOut ? "font-semibold text-[#d4a84b]" : "text-[#f5efdf]/60"
+                      line.notOut ? "font-semibold text-[#c8401f]" : "text-[#1e1912]/60"
                     }`}
                   >
                     {line.dismissal}
                   </span>
                 </td>
-                <td className="px-1.5 py-2 text-right font-extrabold text-[#f5efdf]">{line.runs}</td>
-                <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.balls}</td>
-                <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.fours}</td>
+                <td className="px-1.5 py-2 text-right font-extrabold text-[#1e1912]">{line.runs}</td>
+                <td className="px-1.5 py-2 text-right text-[#1e1912]/85">{line.balls}</td>
+                <td className="px-1.5 py-2 text-right text-[#1e1912]/85">{line.fours}</td>
                 {showSixes && (
-                  <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.sixes}</td>
+                  <td className="px-1.5 py-2 text-right text-[#1e1912]/85">{line.sixes}</td>
                 )}
-                <td className="py-2 pl-2 text-right text-[#f5efdf]/85">
+                <td className="py-2 pl-2 text-right text-[#1e1912]/85">
                   {line.strikeRate === null ? "—" : line.strikeRate.toFixed(1)}
                 </td>
               </tr>
             ))}
-            <tr className="border-t border-white/10">
-              <td className="py-2 pr-2 font-semibold text-[#f5efdf]/80">Extras</td>
-              <td className="px-1.5 py-2 text-right font-bold text-[#f5efdf]">{card.extras}</td>
+            <tr className="border-t border-[#1e1912]/12">
+              <td className="py-2 pr-2 font-semibold text-[#1e1912]/80">Extras</td>
+              <td className="px-1.5 py-2 text-right font-bold text-[#1e1912]">{card.extras}</td>
               <td colSpan={showSixes ? 4 : 3} />
             </tr>
-            <tr className="border-t border-white/10">
-              <td className="py-2 pr-2 font-extrabold text-[#d4a84b]">Total</td>
-              <td className="px-1.5 py-2 text-right font-extrabold text-[#d4a84b]">
+            <tr className="border-t border-[#1e1912]/12">
+              <td className="py-2 pr-2 font-extrabold text-[#c8401f]">Total</td>
+              <td className="px-1.5 py-2 text-right font-extrabold text-[#c8401f]">
                 {card.total}/{card.wickets}
               </td>
-              <td colSpan={showSixes ? 4 : 3} className="py-2 pl-2 text-right text-xs text-[#f5efdf]/60">
+              <td colSpan={showSixes ? 4 : 3} className="py-2 pl-2 text-right text-xs text-[#1e1912]/60">
                 {formatOvers(card.legalBalls)} overs
               </td>
             </tr>
@@ -103,19 +103,19 @@ export function ScorecardTable({
       </div>
 
       {dnb.length > 0 && (
-        <p className="text-sm text-[#f5efdf]/65">
-          <span className="font-semibold text-[#f5efdf]/80">Did not bat:</span> {dnb.join(", ")}
+        <p className="text-sm text-[#1e1912]/65">
+          <span className="font-semibold text-[#1e1912]/80">Did not bat:</span> {dnb.join(", ")}
         </p>
       )}
 
       {card.bowling.length > 0 && (
         <div className="overflow-x-auto">
-          <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">
+          <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#1e1912]/55">
             Bowling
           </p>
           <table className="w-full min-w-[290px] border-collapse text-left text-sm">
             <thead>
-              <tr className="text-xs uppercase tracking-wider text-[#f5efdf]/55">
+              <tr className="text-xs uppercase tracking-wider text-[#1e1912]/55">
                 <th className="py-1.5 pr-2 font-bold">Bowler</th>
                 <th className="px-1.5 py-1.5 text-right font-bold">O</th>
                 <th className="px-1.5 py-1.5 text-right font-bold" title="Every ball bowled, including wides and no-balls">
@@ -128,26 +128,26 @@ export function ScorecardTable({
             </thead>
             <tbody>
               {card.bowling.map((line) => (
-                <tr key={line.mpId} className="border-t border-white/10">
-                  <td className="py-2 pr-2 font-bold text-[#f5efdf]">{line.name}</td>
-                  <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">
+                <tr key={line.mpId} className="border-t border-[#1e1912]/12">
+                  <td className="py-2 pr-2 font-bold text-[#1e1912]">{line.name}</td>
+                  <td className="px-1.5 py-2 text-right text-[#1e1912]/85">
                     {formatOvers(line.balls)}
                   </td>
-                  <td className="px-1.5 py-2 text-right font-semibold text-[#f5efdf]">
+                  <td className="px-1.5 py-2 text-right font-semibold text-[#1e1912]">
                     {line.totalBalls}
                   </td>
-                  <td className="px-1.5 py-2 text-right text-[#f5efdf]/85">{line.runs}</td>
-                  <td className="px-1.5 py-2 text-right font-extrabold text-[#f5efdf]">
+                  <td className="px-1.5 py-2 text-right text-[#1e1912]/85">{line.runs}</td>
+                  <td className="px-1.5 py-2 text-right font-extrabold text-[#1e1912]">
                     {line.wickets}
                   </td>
-                  <td className="py-2 pl-2 text-right text-[#f5efdf]/85">
+                  <td className="py-2 pl-2 text-right text-[#1e1912]/85">
                     {line.economy === null ? "—" : line.economy.toFixed(2)}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#f5efdf]/55">
+          <p className="mt-1.5 text-xs leading-relaxed text-[#1e1912]/55">
             O = overs from legal balls · B = every ball bowled (wides and no-balls included)
           </p>
         </div>
@@ -155,21 +155,21 @@ export function ScorecardTable({
 
       {card.overs.length > 0 && (
         <div>
-          <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">
+          <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#1e1912]/55">
             Over by over
           </p>
           <ol className="space-y-2">
             {card.overs.map((over) => (
               <li
                 key={over.overNo}
-                className="rounded-xl bg-black/20 px-3 py-2.5 ring-1 ring-white/10"
+                className="rounded-xl bg-black/20 px-3 py-2.5 ring-1 ring-[#1e1912]/12"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <p className="text-sm font-bold text-[#f5efdf]">
+                  <p className="text-sm font-bold text-[#1e1912]">
                     Over {over.overNo}
-                    <span className="font-semibold text-[#f5efdf]/70"> · {over.bowlerName}</span>
+                    <span className="font-semibold text-[#1e1912]/70"> · {over.bowlerName}</span>
                   </p>
-                  <p className="text-xs font-semibold text-[#f5efdf]/65">
+                  <p className="text-xs font-semibold text-[#1e1912]/65">
                     {plural(over.runs, "run")} · {plural(over.totalBalls, "ball")}
                     {over.totalBalls !== over.legalBalls
                       ? ` (${over.legalBalls} legal)`

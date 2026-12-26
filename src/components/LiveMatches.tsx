@@ -180,16 +180,16 @@ export function LiveMatches() {
   return (
     <section id="live" className="w-full max-w-2xl scroll-mt-24 space-y-3 text-left" aria-label="Live matches">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-bold text-[#d4a84b]">Live now</h2>
+        <h2 className="text-xl font-bold text-[#c8401f]">Live now</h2>
         {rows.length > 0 && (
-          <span className="text-sm font-semibold text-[#f5efdf]/65">
+          <span className="text-sm font-semibold text-[#1e1912]/65">
             Tap a match to watch or score
           </span>
         )}
       </div>
 
       {rows.length === 0 ? (
-        <p className="card p-4 text-center text-base text-[#f5efdf]/80">
+        <p className="card p-4 text-center text-base text-[#1e1912]/80">
           {loading ? "Checking for live matches…" : "No live matches right now."}
         </p>
       ) : (
@@ -200,20 +200,20 @@ export function LiveMatches() {
               <li key={row.match.id}>
                 <Link
                   href={`/match/${row.match.id}`}
-                  className="card flex items-start justify-between gap-3 p-4 transition-colors hover:bg-[#114232]"
+                  className="card flex items-start justify-between gap-3 p-4 transition-colors hover:bg-[#e2d3b2]"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-lg font-bold text-[#f5efdf]">
+                    <span className="block truncate text-lg font-bold text-[#1e1912]">
                       {row.match.team_a_name} vs {row.match.team_b_name}
                     </span>
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-[#f5efdf]/60">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-[#1e1912]/60">
                       {phaseText(row.match)} · {row.match.overs} over
                       {row.match.overs === 1 ? "" : "s"} a side
                     </span>
                     {lines.map((text) => (
                       <span
                         key={text}
-                        className="score-num mt-1 block text-base font-extrabold text-[#d4a84b]"
+                        className="score-num mt-1 block text-base font-extrabold text-[#c8401f]"
                       >
                         {text}
                       </span>
@@ -231,7 +231,7 @@ export function LiveMatches() {
       )}
 
       {error && (
-        <p role="status" className="text-center text-sm text-[#f5efdf]/65">
+        <p role="status" className="text-center text-sm text-[#1e1912]/65">
           {error}
         </p>
       )}

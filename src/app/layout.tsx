@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Geist } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
@@ -23,12 +23,9 @@ window.addEventListener("appinstalled", function () {
 `;
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-// Engraved league-style serif for page headings (body text stays Geist).
-const cinzel = Cinzel({
-  variable: "--font-cinzel",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Scorebook headline serif: soft, slightly wonky, big weight contrast.
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Pakdeetar Premier League — Scoring",
@@ -42,7 +39,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "PPL Scoring",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
   // Older iPhones only look at this tag (Next emits the newer
   // `mobile-web-app-capable` for `appleWebApp.capable`).
@@ -52,59 +49,69 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04120d",
+  themeColor: "#f0e5cf",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${cinzel.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">
         <Script id="ppl-install-capture" strategy="beforeInteractive">
           {INSTALL_CAPTURE}
         </Script>
-        <header className="sticky top-0 z-30 border-b border-[#d4a84b]/25 bg-[#03100b]/85 backdrop-blur-md">
-          <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3">
-            <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <header className="sticky top-0 z-30 border-b-2 border-[#1e1912] bg-[#f7eedb]/95 backdrop-blur-sm">
+          <div aria-hidden="true" className="h-1.5 w-full bg-[#c8401f]" />
+          <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4">
+            <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-3">
               <Image
                 src="/pakdeetar-premier-league-logo.svg"
                 alt="Pakdeetar Premier League logo"
-                width={40}
-                height={44}
+                width={38}
+                height={42}
                 priority
+                className="h-9 w-auto sm:h-[42px]"
               />
-              <span className="leading-tight">
-                <span className="block whitespace-nowrap text-base font-bold tracking-wide text-[#d8b25e]">
-                  PAKDEETAR
+              <span className="leading-none">
+                <span className="block whitespace-nowrap font-[family-name:var(--font-display)] text-[1.2rem] font-extrabold tracking-[-0.03em] text-[#1e1912] sm:text-[1.45rem]">
+                  Pakdeetar
                 </span>
-                <span className="hidden whitespace-nowrap text-[11px] font-semibold tracking-[0.2em] text-[#f7f1e3]/80 sm:block">
-                  PREMIER LEAGUE
+                <span className="mt-1 hidden whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[0.28em] text-[#1e1912]/65 sm:block">
+                  Premier League
                 </span>
               </span>
             </Link>
-            <nav className="ml-auto flex items-center gap-0.5 text-sm font-semibold sm:gap-2">
+            <nav className="ml-auto flex items-center gap-0.5 text-[13px] font-bold sm:gap-1.5 sm:text-sm">
               <Link
                 href="/#live"
-                className="flex min-h-11 items-center rounded-lg px-2 text-[#f7f1e3] hover:bg-white/10 sm:px-3"
+                className="flex min-h-11 items-center rounded-lg px-1.5 text-[#1e1912] transition-colors hover:bg-[#1e1912]/8 sm:px-3"
               >
                 Live
               </Link>
               <Link
                 href="/players"
-                className="flex min-h-11 items-center rounded-lg px-2 text-[#f7f1e3] hover:bg-white/10 sm:px-3"
+                className="flex min-h-11 items-center rounded-lg px-1.5 text-[#1e1912] transition-colors hover:bg-[#1e1912]/8 sm:px-3"
               >
                 Players
               </Link>
               <Link
                 href="/admin/login"
-                className="flex min-h-11 items-center rounded-lg bg-gradient-to-b from-[#f0d38a] via-[#dcb765] to-[#bd9042] px-2 font-bold text-[#1b1305] shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_4px_12px_rgb(0_0_0/0.3)] hover:brightness-105 sm:px-3"
+                className="ml-0.5 flex min-h-11 items-center rounded-lg bg-[#1e1912] px-2.5 font-bold text-[#fff7e8] shadow-[0_2px_0_0_#c8401f] transition-colors hover:bg-[#3a2f20] sm:px-4"
               >
                 Admin
               </Link>
             </nav>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
-        <footer className="border-t border-[#d4a84b]/15 bg-[#03100b]/60 px-4 py-5 text-center text-xs text-[#f5efdf]/60">
+        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+          {children}
+        </main>
+        <footer className="border-t-2 border-[#1e1912] bg-[#1e1912] px-4 py-5 text-center text-xs font-semibold tracking-wide text-[#f7eedb]/75">
           Pakdeetar Premier League · Village cricket, scored live.
         </footer>
         <PwaRegister />

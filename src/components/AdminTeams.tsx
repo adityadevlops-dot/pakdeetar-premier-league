@@ -92,15 +92,15 @@ export function AdminTeams() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
-          <p className="text-sm font-bold uppercase tracking-wider text-[#d4a84b]">Admin</p>
-          <h1 className="text-3xl font-extrabold text-[#d4a84b]">Saved Teams</h1>
-          <p className="mt-1 text-[#f5efdf]/80">
+          <p className="text-sm font-bold uppercase tracking-wider text-[#c8401f]">Admin</p>
+          <h1 className="text-3xl font-extrabold text-[#c8401f]">Saved Teams</h1>
+          <p className="mt-1 text-[#1e1912]/80">
             Save a team once — name, players and captain — then pick it while starting any match.
           </p>
         </div>
         <Link
           href="/admin"
-          className="flex min-h-14 items-center rounded-xl bg-white/10 px-5 font-bold text-[#f5efdf] ring-1 ring-white/20"
+          className="flex min-h-14 items-center rounded-xl bg-[#1e1912]/8 px-5 font-bold text-[#1e1912] ring-1 ring-[#1e1912]/25"
         >
           Players
         </Link>
@@ -117,15 +117,15 @@ export function AdminTeams() {
             setAdding((v) => !v);
             setEditingId(null);
           }}
-          className="flex min-h-14 items-center rounded-xl bg-[#d4a84b] px-5 text-lg font-bold text-[#06231b]"
+          className="flex min-h-14 items-center rounded-xl bg-[#c8401f] px-5 text-lg font-bold text-[#fff7e8]"
         >
           {adding ? "Close" : "Add team"}
         </button>
       </div>
 
       {adding && (
-        <section className="rounded-2xl bg-[#0b3226] p-5 ring-1 ring-white/10">
-          <h2 className="mb-4 text-xl font-bold text-[#d4a84b]">New saved team</h2>
+        <section className="rounded-2xl bg-[#f3e8d0] p-5 ring-1 ring-[#1e1912]/12">
+          <h2 className="mb-4 text-xl font-bold text-[#c8401f]">New saved team</h2>
           <SavedTeamForm
             players={players}
             onDone={() => {
@@ -138,24 +138,24 @@ export function AdminTeams() {
       )}
 
       {loading ? (
-        <p className="text-lg text-[#f5efdf]/80">Loading saved teams…</p>
+        <p className="text-lg text-[#1e1912]/80">Loading saved teams…</p>
       ) : teams.length === 0 ? (
-        <p className="rounded-xl bg-[#0b3226] p-5 text-lg ring-1 ring-white/10">
+        <p className="rounded-xl bg-[#f3e8d0] p-5 text-lg ring-1 ring-[#1e1912]/12">
           No saved teams yet. Tap “Add team” to create the first one.
         </p>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {teams.map((team) => (
             <div key={team.id} className="space-y-2">
-              <section className="rounded-2xl bg-[#0b3226] p-5 ring-1 ring-white/10">
+              <section className="rounded-2xl bg-[#f3e8d0] p-5 ring-1 ring-[#1e1912]/12">
                 <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-xl font-extrabold text-[#f5efdf]">{team.name}</h2>
-                  <span className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-[#f5efdf]/85 ring-1 ring-white/15">
+                  <h2 className="text-xl font-extrabold text-[#1e1912]">{team.name}</h2>
+                  <span className="shrink-0 rounded-full bg-[#1e1912]/8 px-3 py-1 text-sm font-bold text-[#1e1912]/85 ring-1 ring-[#1e1912]/18">
                     {team.members.length} player{team.members.length === 1 ? "" : "s"}
                   </span>
                 </div>
                 {team.members.length === 0 ? (
-                  <p className="mt-2 text-[#f5efdf]/70">No players in this team yet.</p>
+                  <p className="mt-2 text-[#1e1912]/70">No players in this team yet.</p>
                 ) : (
                   <ul className="mt-3 space-y-2">
                     {team.members.map((m, index) => {
@@ -166,12 +166,12 @@ export function AdminTeams() {
                       return (
                         <li
                           key={m.player_id ?? `guest-${index}`}
-                          className="flex items-center gap-3 rounded-xl bg-[#06231b]/60 p-2.5 ring-1 ring-white/10"
+                          className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/60 p-2.5 ring-1 ring-[#1e1912]/12"
                         >
                           <PlayerAvatar name={name} photoUrl={player?.photo_url} size="sm" />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-bold text-[#f5efdf]">{name}</p>
-                            <p className="truncate text-xs text-[#f5efdf]/60">
+                            <p className="truncate font-bold text-[#1e1912]">{name}</p>
+                            <p className="truncate text-xs text-[#1e1912]/60">
                               {player
                                 ? ROLE_LABELS[player.role]
                                 : m.guest_name
@@ -180,7 +180,7 @@ export function AdminTeams() {
                             </p>
                           </div>
                           {m.is_captain && (
-                            <span className="shrink-0 rounded-full bg-[#d4a84b] px-2 py-0.5 text-xs font-extrabold text-[#06231b]">
+                            <span className="shrink-0 rounded-full bg-[#c8401f] px-2 py-0.5 text-xs font-extrabold text-[#fff7e8]">
                               Captain
                             </span>
                           )}
@@ -191,8 +191,8 @@ export function AdminTeams() {
                 )}
               </section>
               {editingId === team.id ? (
-                <section className="rounded-2xl bg-[#0b3226] p-5 ring-1 ring-white/10">
-                  <h3 className="mb-4 text-lg font-bold text-[#d4a84b]">Edit {team.name}</h3>
+                <section className="rounded-2xl bg-[#f3e8d0] p-5 ring-1 ring-[#1e1912]/12">
+                  <h3 className="mb-4 text-lg font-bold text-[#c8401f]">Edit {team.name}</h3>
                   <SavedTeamForm
                     team={team}
                     players={players}
@@ -208,7 +208,7 @@ export function AdminTeams() {
                   <button
                     type="button"
                     onClick={() => setEditingId(team.id)}
-                    className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-[#d4a84b] px-4 font-bold text-[#06231b]"
+                    className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-[#c8401f] px-4 font-bold text-[#fff7e8]"
                   >
                     Edit
                   </button>
@@ -378,9 +378,9 @@ function SavedTeamForm({
       )}
 
       <div>
-        <h3 className="font-bold text-[#f5efdf]">Players in this team ({entries.length})</h3>
+        <h3 className="font-bold text-[#1e1912]">Players in this team ({entries.length})</h3>
         {entries.length === 0 ? (
-          <p className="mt-2 rounded-xl bg-[#06231b]/50 p-4 text-[#f5efdf]/70">
+          <p className="mt-2 rounded-xl bg-[#ece0c6]/50 p-4 text-[#1e1912]/70">
             No players yet. Add from the list below or add a guest.
           </p>
         ) : (
@@ -389,19 +389,19 @@ function SavedTeamForm({
               const player = entry.player_id ? playerById.get(entry.player_id) : undefined;
               const displayName = nameOf(entry);
               return (
-                <li key={entry.key} className="rounded-xl bg-[#06231b]/60 p-3 ring-1 ring-white/10">
+                <li key={entry.key} className="rounded-xl bg-[#ece0c6]/60 p-3 ring-1 ring-[#1e1912]/12">
                   <div className="flex items-center gap-3">
                     <PlayerAvatar name={displayName} photoUrl={player?.photo_url} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate font-bold text-[#f5efdf]">{displayName}</p>
+                        <p className="truncate font-bold text-[#1e1912]">{displayName}</p>
                         {entry.is_captain && (
-                          <span className="rounded-full bg-[#d4a84b] px-2 py-0.5 text-xs font-extrabold text-[#06231b]">
+                          <span className="rounded-full bg-[#c8401f] px-2 py-0.5 text-xs font-extrabold text-[#fff7e8]">
                             Captain
                           </span>
                         )}
                         {!entry.player_id && (
-                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold text-[#f5efdf]/85 ring-1 ring-white/15">
+                          <span className="rounded-full bg-[#1e1912]/8 px-2 py-0.5 text-xs font-bold text-[#1e1912]/85 ring-1 ring-[#1e1912]/18">
                             Guest
                           </span>
                         )}
@@ -415,8 +415,8 @@ function SavedTeamForm({
                       disabled={busy || entry.is_captain}
                       className={`flex min-h-14 flex-1 items-center justify-center rounded-xl px-3 text-sm font-bold ${
                         entry.is_captain
-                          ? "bg-[#d4a84b] text-[#06231b]"
-                          : "bg-white/10 text-[#f5efdf] ring-1 ring-white/20 disabled:opacity-60"
+                          ? "bg-[#c8401f] text-[#fff7e8]"
+                          : "bg-[#1e1912]/8 text-[#1e1912] ring-1 ring-[#1e1912]/25 disabled:opacity-60"
                       }`}
                     >
                       {entry.is_captain ? "Captain" : "Make captain"}
@@ -425,7 +425,7 @@ function SavedTeamForm({
                       type="button"
                       onClick={() => removeEntry(entry.key)}
                       disabled={busy}
-                      className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-white/5 px-3 text-sm font-bold text-[#fecaca] ring-1 ring-white/15 disabled:opacity-50"
+                      className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-[#1e1912]/5 px-3 text-sm font-bold text-[#a3231a] ring-1 ring-[#1e1912]/18 disabled:opacity-50"
                     >
                       Remove
                     </button>
@@ -437,8 +437,8 @@ function SavedTeamForm({
         )}
       </div>
 
-      <div className="space-y-3 rounded-xl bg-[#06231b]/50 p-4 ring-1 ring-white/10">
-        <h3 className="font-bold text-[#f5efdf]">Add league players</h3>
+      <div className="space-y-3 rounded-xl bg-[#ece0c6]/50 p-4 ring-1 ring-[#1e1912]/12">
+        <h3 className="font-bold text-[#1e1912]">Add league players</h3>
         <input
           type="search"
           value={search}
@@ -449,9 +449,9 @@ function SavedTeamForm({
           autoComplete="off"
         />
         {full ? (
-          <p className="text-sm text-[#f5efdf]/70">Team is full (11 players). Remove someone to add another.</p>
+          <p className="text-sm text-[#1e1912]/70">Team is full (11 players). Remove someone to add another.</p>
         ) : availablePlayers.length === 0 ? (
-          <p className="text-sm text-[#f5efdf]/70">
+          <p className="text-sm text-[#1e1912]/70">
             {players.length === 0
               ? "No league players yet. You can add a guest below."
               : search.trim()
@@ -466,12 +466,12 @@ function SavedTeamForm({
                 type="button"
                 onClick={() => addPlayer(player)}
                 disabled={busy}
-                className="flex min-h-14 items-center gap-3 rounded-xl bg-white/10 px-3 py-2 text-left ring-1 ring-white/20 hover:bg-white/15 disabled:opacity-60"
+                className="flex min-h-14 items-center gap-3 rounded-xl bg-[#1e1912]/8 px-3 py-2 text-left ring-1 ring-[#1e1912]/25 hover:bg-[#1e1912]/12 disabled:opacity-60"
               >
                 <PlayerAvatar name={player.name} photoUrl={player.photo_url} size="sm" />
                 <span className="min-w-0">
-                  <span className="block truncate font-bold text-[#f5efdf]">{player.name}</span>
-                  <span className="block truncate text-xs text-[#f5efdf]/65">
+                  <span className="block truncate font-bold text-[#1e1912]">{player.name}</span>
+                  <span className="block truncate text-xs text-[#1e1912]/65">
                     {ROLE_LABELS[player.role]} · Tap to add
                   </span>
                 </span>

@@ -12,7 +12,7 @@ export default function HistoryPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-6">
       <div>
-        <p className="text-sm font-bold uppercase tracking-wider text-[#d4a84b]">
+        <p className="text-sm font-bold uppercase tracking-wider text-[#c8401f]">
           Pakdeetar Premier League
         </p>
         <h1 className="h-gold text-2xl sm:text-3xl">Match history</h1>

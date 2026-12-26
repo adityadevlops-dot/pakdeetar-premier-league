@@ -142,16 +142,16 @@ export function MatchHistory({
   return (
     <section className="w-full max-w-2xl space-y-3 text-left" aria-label={title}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-xl font-bold text-[#d4a84b]">{title}</h2>
+        <h2 className="text-xl font-bold text-[#c8401f]">{title}</h2>
         {rows.length > 0 && (
-          <span className="text-sm font-semibold text-[#f5efdf]/65">
+          <span className="text-sm font-semibold text-[#1e1912]/65">
             Tap a match to see the scorecard
           </span>
         )}
       </div>
 
       {rows.length === 0 ? (
-        <p className="card p-4 text-center text-base text-[#f5efdf]/80">
+        <p className="card p-4 text-center text-base text-[#1e1912]/80">
           {loading ? "Loading match history…" : "No completed matches yet."}
         </p>
       ) : (
@@ -160,23 +160,23 @@ export function MatchHistory({
             <li key={row.id} className="card overflow-hidden">
               <Link
                 href={`/match/${row.id}`}
-                className="block space-y-2 p-4 transition-colors hover:bg-[#114232]"
+                className="block space-y-2 p-4 transition-colors hover:bg-[#e2d3b2]"
               >
                 <span className="flex items-start justify-between gap-3">
                   <span className="min-w-0">
-                    <span className="block truncate text-lg font-bold text-[#f5efdf]">
+                    <span className="block truncate text-lg font-bold text-[#1e1912]">
                       {row.teamAName} vs {row.teamBName}
                     </span>
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-[#f5efdf]/60">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-[#1e1912]/60">
                       {dateText(row.playedAt)} · {row.overs} over{row.overs === 1 ? "" : "s"} a side
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-[#d4a84b]/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#d4a84b] ring-1 ring-[#d4a84b]/40">
+                  <span className="shrink-0 rounded-full bg-[#c8401f]/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#c8401f] ring-1 ring-[#c8401f]/40">
                     {row.status === "abandoned" ? "Abandoned" : "Result"}
                   </span>
                 </span>
 
-                <span className="block text-base font-extrabold text-[#d4a84b]">
+                <span className="block text-base font-extrabold text-[#c8401f]">
                   {row.resultTitle}
                 </span>
 
@@ -186,12 +186,12 @@ export function MatchHistory({
                       key={score.team}
                       className="flex items-center justify-between gap-3 text-sm"
                     >
-                      <span className="min-w-0 truncate font-semibold text-[#f5efdf]/85">
+                      <span className="min-w-0 truncate font-semibold text-[#1e1912]/85">
                         {score.teamName}
                       </span>
-                      <span className="score-num shrink-0 font-extrabold text-[#f5efdf]">
+                      <span className="score-num shrink-0 font-extrabold text-[#1e1912]">
                         {score.runs}/{score.wickets}{" "}
-                        <span className="font-semibold text-[#f5efdf]/60">
+                        <span className="font-semibold text-[#1e1912]/60">
                           ({formatOvers(score.legalBalls)} ov)
                         </span>
                       </span>
@@ -200,8 +200,8 @@ export function MatchHistory({
                 )}
               </Link>
               {admin && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 py-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#f5efdf]/45">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1e1912]/12 px-4 py-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#1e1912]/45">
                     Admin
                   </span>
                   <RemoveMatchButton
@@ -220,7 +220,7 @@ export function MatchHistory({
       )}
 
       {error && (
-        <p role="status" className="text-center text-sm text-[#f5efdf]/65">
+        <p role="status" className="text-center text-sm text-[#1e1912]/65">
           {error}
         </p>
       )}

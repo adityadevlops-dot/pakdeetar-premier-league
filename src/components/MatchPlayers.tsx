@@ -125,7 +125,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
   }, [players, search]);
 
   if (loading) {
-    return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading match…</p>;
+    return <p className="py-10 text-center text-lg text-[#1e1912]/80">Loading match…</p>;
   }
 
   if (fatal || !match) {
@@ -168,7 +168,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
       <div className="mx-auto max-w-lg space-y-5 py-8 text-center">
         <MatchSteps current={step} />
         <h1 className="h-gold text-3xl">Line-ups are locked</h1>
-        <p className="text-lg text-[#f5efdf]/80">
+        <p className="text-lg text-[#1e1912]/80">
           The teams for {match.team_a_name} vs {match.team_b_name} can&apos;t be changed now
           that the toss has started.
         </p>
@@ -352,18 +352,18 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
 
     return (
       <section className="card overflow-hidden">
-        <header className="flex items-center justify-between gap-3 bg-[#114232] px-5 py-4">
+        <header className="flex items-center justify-between gap-3 bg-[#e2d3b2] px-5 py-4">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d4a84b]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c8401f]">
               {side === "A" ? "Team A" : "Team B"}
             </p>
-            <h2 className="truncate text-xl font-extrabold text-[#f5efdf]">
+            <h2 className="truncate text-xl font-extrabold text-[#1e1912]">
               {teamName(m, side)}
             </h2>
           </div>
           <span
             className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-extrabold ${
-              full ? "bg-[#d4a84b] text-[#06231b]" : "bg-white/10 text-[#f5efdf] ring-1 ring-white/15"
+              full ? "bg-[#c8401f] text-[#fff7e8]" : "bg-[#1e1912]/8 text-[#1e1912] ring-1 ring-[#1e1912]/18"
             }`}
           >
             {count} / {pps}
@@ -372,7 +372,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
 
         <div className="space-y-3 p-4">
           {entries.length === 0 ? (
-            <p className="rounded-xl bg-[#06231b]/50 p-4 text-[#f5efdf]/70">
+            <p className="rounded-xl bg-[#ece0c6]/50 p-4 text-[#1e1912]/70">
               No players yet. Add from the list below or add a guest.
             </p>
           ) : (
@@ -382,7 +382,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
                 const displayName = nameOfEntry(entry);
                 const isGuest = !entry.player_id;
                 return (
-                  <li key={entry.key} className="rounded-xl bg-[#06231b]/60 p-3 ring-1 ring-white/10">
+                  <li key={entry.key} className="rounded-xl bg-[#ece0c6]/60 p-3 ring-1 ring-[#1e1912]/12">
                     <div className="flex items-center gap-3">
                       <PlayerAvatar
                         name={displayName}
@@ -391,19 +391,19 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="truncate font-bold text-[#f5efdf]">{displayName}</p>
+                          <p className="truncate font-bold text-[#1e1912]">{displayName}</p>
                           {entry.is_captain && (
-                            <span className="rounded-full bg-[#d4a84b] px-2 py-0.5 text-xs font-extrabold text-[#06231b]">
+                            <span className="rounded-full bg-[#c8401f] px-2 py-0.5 text-xs font-extrabold text-[#fff7e8]">
                               Captain
                             </span>
                           )}
                           {isGuest && (
-                            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold text-[#f5efdf]/85 ring-1 ring-white/15">
+                            <span className="rounded-full bg-[#1e1912]/8 px-2 py-0.5 text-xs font-bold text-[#1e1912]/85 ring-1 ring-[#1e1912]/18">
                               Guest
                             </span>
                           )}
                         </div>
-                        <p className="truncate text-sm text-[#f5efdf]/65">
+                        <p className="truncate text-sm text-[#1e1912]/65">
                           {player
                             ? `${ROLE_LABELS[player.role]} · ${
                                 player.batting_hand === "right" ? "Right-hand bat" : "Left-hand bat"
@@ -421,8 +421,8 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
                         disabled={busy || entry.is_captain}
                         className={`flex min-h-14 flex-1 items-center justify-center rounded-xl px-3 text-sm font-bold sm:text-base ${
                           entry.is_captain
-                            ? "bg-[#d4a84b] text-[#06231b]"
-                            : "bg-white/10 text-[#f5efdf] ring-1 ring-white/20 disabled:opacity-60"
+                            ? "bg-[#c8401f] text-[#fff7e8]"
+                            : "bg-[#1e1912]/8 text-[#1e1912] ring-1 ring-[#1e1912]/25 disabled:opacity-60"
                         }`}
                       >
                         {entry.is_captain ? "Captain" : "Make captain"}
@@ -431,7 +431,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
                         type="button"
                         onClick={() => removeEntry(entry.key)}
                         disabled={busy}
-                        className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-white/5 px-3 text-sm font-bold text-[#fecaca] ring-1 ring-white/15 disabled:opacity-50 sm:text-base"
+                        className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-[#1e1912]/5 px-3 text-sm font-bold text-[#a3231a] ring-1 ring-[#1e1912]/18 disabled:opacity-50 sm:text-base"
                       >
                         Remove
                       </button>
@@ -441,9 +441,9 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
               })}
             </ul>
           )}
-          <p className="text-sm text-[#f5efdf]/70">
+          <p className="text-sm text-[#1e1912]/70">
             Captain:{" "}
-            <span className={captain ? "font-bold text-[#d4a84b]" : "font-bold text-[#fecaca]"}>
+            <span className={captain ? "font-bold text-[#c8401f]" : "font-bold text-[#a3231a]"}>
               {captain ? nameOfEntry(captain) : "not chosen yet"}
             </span>
           </p>
@@ -457,7 +457,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="h-gold text-3xl">Pick players</h1>
-          <p className="mt-1 text-[#f5efdf]/80">
+          <p className="mt-1 text-[#1e1912]/80">
             {match.team_a_name} vs {match.team_b_name} · {formatOvers(match.overs)} · up to{" "}
             {pps} players per side
           </p>
@@ -482,14 +482,14 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
 
       <section className="card space-y-4 p-5">
         <div>
-          <h2 className="text-xl font-bold text-[#d4a84b]">Add players</h2>
-          <p className="mt-0.5 text-sm text-[#f5efdf]/70">
+          <h2 className="text-xl font-bold text-[#c8401f]">Add players</h2>
+          <p className="mt-0.5 text-sm text-[#1e1912]/70">
             Tap a team to add a player. Tap the gold team again to remove them, or tap the
             other team to move them straight there. A player cannot be in both teams.
           </p>
         </div>
 
-        <div className="rounded-xl bg-[#06231b]/50 p-4 ring-1 ring-white/10">
+        <div className="rounded-xl bg-[#ece0c6]/50 p-4 ring-1 ring-[#1e1912]/12">
           <NumberStepper
             label="Max players per side"
             value={pps}
@@ -522,7 +522,7 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
         </div>
 
         {filteredPlayers.length === 0 ? (
-          <p className="rounded-xl bg-[#06231b]/50 p-4 text-[#f5efdf]/75">
+          <p className="rounded-xl bg-[#ece0c6]/50 p-4 text-[#1e1912]/75">
             {players.length === 0
               ? "No league players yet. You can still add guests below."
               : `No players match “${search.trim()}”.`}
@@ -535,25 +535,25 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
               return (
                 <article
                   key={player.id}
-                  className={`rounded-2xl bg-[#0b3226] p-4 ring-1 ${
-                    currentTeam ? "ring-[#d4a84b]/60" : "ring-white/10"
+                  className={`rounded-2xl bg-[#f3e8d0] p-4 ring-1 ${
+                    currentTeam ? "ring-[#c8401f]/60" : "ring-[#1e1912]/12"
                   }`}
                 >
                   <div className="flex items-start gap-3">
                     <PlayerAvatar name={player.name} photoUrl={player.photo_url} size="md" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-lg font-bold leading-tight text-[#f5efdf]">
+                        <h3 className="text-lg font-bold leading-tight text-[#1e1912]">
                           {player.name}
                         </h3>
                         {currentTeam && (
-                          <span className="shrink-0 rounded-full bg-[#d4a84b] px-2.5 py-1 text-xs font-extrabold text-[#06231b]">
+                          <span className="shrink-0 rounded-full bg-[#c8401f] px-2.5 py-1 text-xs font-extrabold text-[#fff7e8]">
                             {teamName(match, currentTeam)}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-sm text-[#f5efdf]/75">{ROLE_LABELS[player.role]}</p>
-                      <p className="text-sm text-[#f5efdf]/60">
+                      <p className="mt-1 text-sm text-[#1e1912]/75">{ROLE_LABELS[player.role]}</p>
+                      <p className="text-sm text-[#1e1912]/60">
                         {player.batting_hand === "right" ? "Right-hand bat" : "Left-hand bat"}
                         {player.bowling_style ? ` · ${player.bowling_style}` : ""}
                       </p>
@@ -595,10 +595,10 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
                           }
                           className={`flex min-h-14 min-w-0 flex-col items-center justify-center rounded-xl px-3 py-1.5 text-sm font-bold leading-tight disabled:opacity-60 sm:text-base ${
                             inThisTeam
-                              ? "bg-[#d4a84b] text-[#06231b]"
+                              ? "bg-[#c8401f] text-[#fff7e8]"
                               : blocked
-                                ? "bg-white/5 text-[#f5efdf]/55 ring-1 ring-white/10"
-                                : "bg-white/10 text-[#f5efdf] ring-1 ring-white/20 hover:bg-white/15"
+                                ? "bg-[#1e1912]/5 text-[#1e1912]/55 ring-1 ring-[#1e1912]/12"
+                                : "bg-[#1e1912]/8 text-[#1e1912] ring-1 ring-[#1e1912]/25 hover:bg-[#1e1912]/12"
                           }`}
                         >
                           <span className="max-w-full truncate">
@@ -626,8 +626,8 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
 
       <section className="card space-y-3 p-5">
         <div>
-          <h2 className="text-xl font-bold text-[#d4a84b]">Add a guest</h2>
-          <p className="mt-0.5 text-sm text-[#f5efdf]/70">
+          <h2 className="text-xl font-bold text-[#c8401f]">Add a guest</h2>
+          <p className="mt-0.5 text-sm text-[#1e1912]/70">
             Plays this match only and won&apos;t appear in the Players list. Just enter a name.
           </p>
         </div>
@@ -669,20 +669,20 @@ export function MatchPlayers({ matchId }: { matchId: string }) {
       </section>
 
       <section className="card space-y-4 p-5">
-        <div className="grid gap-1 text-sm text-[#f5efdf]/80 sm:grid-cols-2 sm:text-base">
+        <div className="grid gap-1 text-sm text-[#1e1912]/80 sm:grid-cols-2 sm:text-base">
           <p>
-            <span className="font-bold text-[#f5efdf]">{match.team_a_name}:</span>{" "}
+            <span className="font-bold text-[#1e1912]">{match.team_a_name}:</span>{" "}
             {countA} of {pps} players
             {captainA ? ` · Captain ${nameOfEntry(captainA)}` : " · Captain needed"}
           </p>
           <p>
-            <span className="font-bold text-[#f5efdf]">{match.team_b_name}:</span>{" "}
+            <span className="font-bold text-[#1e1912]">{match.team_b_name}:</span>{" "}
             {countB} of {pps} players
             {captainB ? ` · Captain ${nameOfEntry(captainB)}` : " · Captain needed"}
           </p>
         </div>
         {!ready && (
-          <p className="text-sm text-[#f5efdf]/65">
+          <p className="text-sm text-[#1e1912]/65">
             Each team needs at least 2 players and a captain to continue.
           </p>
         )}

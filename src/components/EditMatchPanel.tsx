@@ -248,21 +248,21 @@ export function EditMatchPanel({
     const adding = saving === (side === "A" ? "addA" : "addB");
 
     return (
-      <div key={side} className="space-y-3 rounded-xl bg-[#06231b]/50 p-4 ring-1 ring-white/10">
+      <div key={side} className="space-y-3 rounded-xl bg-[#ece0c6]/50 p-4 ring-1 ring-[#1e1912]/12">
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-            <h3 className="font-bold text-[#f5efdf]">{name}</h3>
-            <span className="text-sm font-semibold text-[#f5efdf]/65">
+            <h3 className="font-bold text-[#1e1912]">{name}</h3>
+            <span className="text-sm font-semibold text-[#1e1912]/65">
               {count} / {pps} players
             </span>
           </div>
           {squadNames && (
-            <p className="mt-0.5 text-sm leading-snug text-[#f5efdf]/60">{squadNames}</p>
+            <p className="mt-0.5 text-sm leading-snug text-[#1e1912]/60">{squadNames}</p>
           )}
         </div>
 
         {full ? (
-          <p className="rounded-lg bg-[#d4a84b]/10 px-3 py-2 text-sm font-semibold text-[#f5efdf] ring-1 ring-[#d4a84b]/30">
+          <p className="rounded-lg bg-[#c8401f]/10 px-3 py-2 text-sm font-semibold text-[#1e1912] ring-1 ring-[#c8401f]/30">
             {name} is full ({pps} players). Raise &ldquo;Players per side&rdquo; above to add
             more.
           </p>
@@ -330,8 +330,8 @@ export function EditMatchPanel({
     <section className="card space-y-4 p-4 sm:p-5" aria-label="Edit match">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold text-[#d4a84b]">Edit match</h2>
-          <p className="mt-0.5 text-sm text-[#f5efdf]/70">
+          <h2 className="text-xl font-bold text-[#c8401f]">Edit match</h2>
+          <p className="mt-0.5 text-sm text-[#1e1912]/70">
             Change the overs or add players while the match is on. The score stays the same.
           </p>
         </div>
@@ -346,7 +346,7 @@ export function EditMatchPanel({
       </div>
 
       {locked && (
-        <p className="rounded-xl bg-[#d4a84b]/10 px-3 py-2 text-sm font-semibold text-[#f5efdf] ring-1 ring-[#d4a84b]/30">
+        <p className="rounded-xl bg-[#c8401f]/10 px-3 py-2 text-sm font-semibold text-[#1e1912] ring-1 ring-[#c8401f]/30">
           Saved balls are still syncing. You can edit the match as soon as they finish.
         </p>
       )}
@@ -359,13 +359,13 @@ export function EditMatchPanel({
       {notice && (
         <p
           role="status"
-          className="rounded-xl bg-white/5 px-3 py-2 text-sm font-semibold text-[#f5efdf] ring-1 ring-white/10"
+          className="rounded-xl bg-[#1e1912]/5 px-3 py-2 text-sm font-semibold text-[#1e1912] ring-1 ring-[#1e1912]/12"
         >
           {notice}
         </p>
       )}
 
-      <div className="space-y-4 rounded-xl bg-[#06231b]/50 p-4 ring-1 ring-white/10">
+      <div className="space-y-4 rounded-xl bg-[#ece0c6]/50 p-4 ring-1 ring-[#1e1912]/12">
         <NumberStepper
           label="Overs"
           value={overs}
@@ -411,7 +411,7 @@ export function EditMatchPanel({
       )}
 
       <div className="space-y-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">Add a player</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-[#1e1912]/55">Add a player</p>
         {renderTeam("A")}
         {renderTeam("B")}
       </div>

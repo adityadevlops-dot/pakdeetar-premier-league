@@ -46,12 +46,12 @@ export function RulesView() {
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
         <h1 className="h-gold text-3xl">League ke Niyam</h1>
-        <p className="mt-1 text-lg text-[#f5efdf]/80">
+        <p className="mt-1 text-lg text-[#1e1912]/80">
           Match ke saare rules yahin padhein. Toss se pehle rules tay hote hain.
         </p>
       </div>
 
-      {loading && <p className="text-lg text-[#f5efdf]/80">Niyam load ho rahe hain…</p>}
+      {loading && <p className="text-lg text-[#1e1912]/80">Niyam load ho rahe hain…</p>}
 
       {error && (
         <p role="alert" className="alert-error">
@@ -60,7 +60,7 @@ export function RulesView() {
       )}
 
       {!loading && !error && sections.length === 0 && (
-        <p className="card p-5 text-lg text-[#f5efdf]/85">
+        <p className="card p-5 text-lg text-[#1e1912]/85">
           Abhi koi niyam add nahi kiye gaye. Admin rules add karega, phir yahan dikhenge.
         </p>
       )}
@@ -70,12 +70,12 @@ export function RulesView() {
           {sections.map((section, index) => (
             <section key={index} className="card p-5 sm:p-6">
               {section.title && (
-                <h2 className="text-xl font-extrabold text-[#d4a84b] sm:text-2xl">
+                <h2 className="text-xl font-extrabold text-[#c8401f] sm:text-2xl">
                   {section.title}
                 </h2>
               )}
               {section.paragraphs.length > 0 && (
-                <div className={`space-y-2.5 text-lg leading-relaxed text-[#f5efdf]/90 ${section.title ? "mt-2" : ""}`}>
+                <div className={`space-y-2.5 text-lg leading-relaxed text-[#1e1912]/90 ${section.title ? "mt-2" : ""}`}>
                   {section.paragraphs.map((paragraph, pIndex) => (
                     <p key={pIndex}>{paragraph}</p>
                   ))}
@@ -87,7 +87,7 @@ export function RulesView() {
       )}
 
       {updatedAt && !loading && !error && (
-        <p className="text-sm text-[#f5efdf]/55">
+        <p className="text-sm text-[#1e1912]/55">
           Last updated:{" "}
           {new Date(updatedAt).toLocaleDateString("en-IN", {
             day: "numeric",

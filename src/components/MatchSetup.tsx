@@ -58,13 +58,13 @@ function ToggleRow({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl bg-[#06231b]/60 p-4 ring-1 ring-white/10">
+    <div className="rounded-xl bg-[#ece0c6]/60 p-4 ring-1 ring-[#1e1912]/12">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p id={`${id}-label`} className="font-bold text-[#f5efdf]">
+          <p id={`${id}-label`} className="font-bold text-[#1e1912]">
             {label}
           </p>
-          <p className="mt-0.5 text-sm text-[#f5efdf]/65">{help}</p>
+          <p className="mt-0.5 text-sm text-[#1e1912]/65">{help}</p>
         </div>
         <button
           id={id}
@@ -344,7 +344,7 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
   }
 
   if (loading) {
-    return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading match…</p>;
+    return <p className="py-10 text-center text-lg text-[#1e1912]/80">Loading match…</p>;
   }
 
   if (fatal) {
@@ -368,7 +368,7 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
       <div className="mx-auto max-w-lg space-y-5 py-8 text-center">
         <MatchSteps current={step} />
         <h1 className="h-gold text-3xl">Match settings are locked</h1>
-        <p className="text-lg text-[#f5efdf]/80">
+        <p className="text-lg text-[#1e1912]/80">
           {lockedMatch.team_a_name} vs {lockedMatch.team_b_name} has already moved on, so its
           teams, overs and rules can&apos;t be changed.
         </p>
@@ -399,7 +399,7 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
     <div className="mx-auto max-w-2xl space-y-5">
       <div>
         <h1 className="h-gold text-3xl">{editing ? "Match settings" : "Match setup"}</h1>
-        <p className="mt-1 text-[#f5efdf]/80">
+        <p className="mt-1 text-[#1e1912]/80">
           {editing
             ? "Update the teams, overs or rules before the toss."
             : "Set up the teams, overs and rules. You can change these until the toss."}
@@ -410,10 +410,10 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
 
       <form onSubmit={onSubmit} className="space-y-4">
         <section className="card space-y-4 p-5">
-          <h2 className="text-xl font-bold text-[#d4a84b]">Teams</h2>
+          <h2 className="text-xl font-bold text-[#c8401f]">Teams</h2>
           {!editing && savedTeams.length > 0 && (
-            <div className="space-y-2 rounded-xl bg-[#06231b]/50 p-4 ring-1 ring-white/10">
-              <p className="text-sm text-[#f5efdf]/75">
+            <div className="space-y-2 rounded-xl bg-[#ece0c6]/50 p-4 ring-1 ring-[#1e1912]/12">
+              <p className="text-sm text-[#1e1912]/75">
                 Pick a saved team to fill its name, players and captain automatically. You can
                 still add, remove or switch players on the next screen.
               </p>
@@ -472,7 +472,7 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
         </section>
 
         <section className="card space-y-4 p-5">
-          <h2 className="text-xl font-bold text-[#d4a84b]">Match size</h2>
+          <h2 className="text-xl font-bold text-[#c8401f]">Match size</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="match-overs" className="mb-1 block font-bold">Overs per side</label>
@@ -496,8 +496,8 @@ export function MatchSetup({ matchId }: { matchId?: string }) {
 
         <section className="card space-y-3 p-5">
           <div>
-            <h2 className="text-xl font-bold text-[#d4a84b]">Rules</h2>
-            <p className="mt-0.5 text-sm text-[#f5efdf]/65">
+            <h2 className="text-xl font-bold text-[#c8401f]">Rules</h2>
+            <p className="mt-0.5 text-sm text-[#1e1912]/65">
               Village rule switches — set them once before the match.
             </p>
           </div>

@@ -50,7 +50,7 @@ export function RemoveMatchButton({
           setError(null);
           setConfirming(true);
         }}
-        className="inline-flex min-h-12 items-center rounded-xl px-3 text-sm font-bold text-[#f5efdf]/70 underline underline-offset-4 hover:bg-white/10 hover:text-[#f5efdf]"
+        className="inline-flex min-h-12 items-center rounded-xl px-3 text-sm font-bold text-[#1e1912]/70 underline underline-offset-4 hover:bg-[#1e1912]/8 hover:text-[#1e1912]"
       >
         Remove
       </button>
@@ -58,8 +58,8 @@ export function RemoveMatchButton({
   }
 
   return (
-    <div className="w-full space-y-2 rounded-xl bg-[#06231b]/70 p-3 text-left ring-1 ring-white/10">
-      <p className="text-sm font-semibold text-[#f5efdf]">
+    <div className="w-full space-y-2 rounded-xl bg-[#ece0c6]/70 p-3 text-left ring-1 ring-[#1e1912]/12">
+      <p className="text-sm font-semibold text-[#1e1912]">
         Remove {matchLabel}? Its scorecard and every ball will be deleted for good.
       </p>
       {error && (

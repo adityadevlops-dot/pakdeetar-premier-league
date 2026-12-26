@@ -239,7 +239,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
   }
 
   if (loading || redirecting) {
-    return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading toss…</p>;
+    return <p className="py-10 text-center text-lg text-[#1e1912]/80">Loading toss…</p>;
   }
 
   if (fatal || !match) {
@@ -268,7 +268,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
       <div className="mx-auto max-w-lg space-y-5 py-8 text-center">
         <MatchSteps current={3} />
         <h1 className="h-gold text-3xl">Toss</h1>
-        <p className="text-lg text-[#f5efdf]/80">
+        <p className="text-lg text-[#1e1912]/80">
           Each team needs at least 2 players and a captain before the coin toss.
         </p>
         <Link href={`/match/${match.id}/players`} className="btn-primary w-full">
@@ -298,7 +298,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="h-gold text-3xl">Toss</h1>
-          <p className="mt-1 text-[#f5efdf]/80">
+          <p className="mt-1 text-[#1e1912]/80">
             {match.team_a_name} vs {match.team_b_name} · {match.overs} over
             {match.overs === 1 ? "" : "s"} per side
           </p>
@@ -311,9 +311,9 @@ export function MatchToss({ matchId }: { matchId: string }) {
       </div>
 
       {phase === "call" && isBeforeToss(match) && (
-        <p className="rounded-xl bg-[#d4a84b]/10 px-4 py-3 text-sm text-[#f5efdf]/80 ring-1 ring-[#d4a84b]/30">
+        <p className="rounded-xl bg-[#c8401f]/10 px-4 py-3 text-sm text-[#1e1912]/80 ring-1 ring-[#c8401f]/30">
           Both teams are already filled in. Need to add, remove or switch a player? Tap{" "}
-          <span className="font-bold text-[#d4a84b]">Change players</span> before the toss.
+          <span className="font-bold text-[#c8401f]">Change players</span> before the toss.
         </p>
       )}
 
@@ -348,7 +348,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
         </div>
 
         {phase === "call" && (
-          <p className="text-lg font-semibold text-[#f5efdf]/85" aria-live="polite">
+          <p className="text-lg font-semibold text-[#1e1912]/85" aria-live="polite">
             {flipping
               ? "The coin is in the air…"
               : call
@@ -359,11 +359,11 @@ export function MatchToss({ matchId }: { matchId: string }) {
 
         {phase === "decision" && (
           <>
-            <p className="text-xl font-extrabold text-[#d4a84b]" aria-live="polite">
+            <p className="text-xl font-extrabold text-[#c8401f]" aria-live="polite">
               It&apos;s {titleCase(match.toss_result ?? "")}! {captainName(match.toss_winner as Side)}{" "}
               won the toss.
             </p>
-            <p className="text-[#f5efdf]/80">
+            <p className="text-[#1e1912]/80">
               {captainName(match.toss_called_by as Side)} called {titleCase(match.toss_call ?? "")}{" "}
               for {teamName(match, match.toss_called_by as Side)}.
             </p>
@@ -372,10 +372,10 @@ export function MatchToss({ matchId }: { matchId: string }) {
 
         {phase === "done" && (
           <>
-            <p className="text-xl font-extrabold text-[#d4a84b]" aria-live="polite">
+            <p className="text-xl font-extrabold text-[#c8401f]" aria-live="polite">
               Toss complete
             </p>
-            <p className="text-lg text-[#f5efdf]">
+            <p className="text-lg text-[#1e1912]">
               {teamName(match, match.toss_winner as Side)} won the toss and chose to{" "}
               {match.toss_decision} first.
             </p>
@@ -387,7 +387,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
       {phase === "call" && (
         <>
           <section className="card space-y-4 p-5">
-            <h2 className="text-xl font-bold text-[#d4a84b]">1. Who is calling?</h2>
+            <h2 className="text-xl font-bold text-[#c8401f]">1. Who is calling?</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {(["A", "B"] as const).map((side) => {
                 const selected = caller === side;
@@ -400,8 +400,8 @@ export function MatchToss({ matchId }: { matchId: string }) {
                     onClick={() => setCaller(side)}
                     className={`flex min-h-20 items-center gap-3 rounded-2xl p-3 text-left ring-1 disabled:opacity-60 ${
                       selected
-                        ? "bg-[#d4a84b] text-[#06231b] ring-[#d4a84b]"
-                        : "bg-[#06231b]/70 text-[#f5efdf] ring-white/15 hover:bg-[#114232]"
+                        ? "bg-[#c8401f] text-[#fff7e8] ring-[#c8401f]"
+                        : "bg-[#ece0c6]/70 text-[#1e1912] ring-[#1e1912]/18 hover:bg-[#e2d3b2]"
                     }`}
                   >
                     <PlayerAvatar
@@ -412,7 +412,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
                     <span className="min-w-0">
                       <span
                         className={`block text-xs font-bold uppercase tracking-wider ${
-                          selected ? "text-[#06231b]/70" : "text-[#d4a84b]"
+                          selected ? "text-[#fff7e8]/70" : "text-[#c8401f]"
                         }`}
                       >
                         {teamName(match, side)}
@@ -420,7 +420,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
                       <span className="block truncate text-lg font-extrabold">
                         {captainName(side)}
                       </span>
-                      <span className={`block text-sm ${selected ? "text-[#06231b]/75" : "text-[#f5efdf]/65"}`}>
+                      <span className={`block text-sm ${selected ? "text-[#fff7e8]/75" : "text-[#1e1912]/65"}`}>
                         Captain
                       </span>
                     </span>
@@ -431,7 +431,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
           </section>
 
           <section className="card space-y-4 p-5">
-            <h2 className="text-xl font-bold text-[#d4a84b]">2. Call Heads or Tails</h2>
+            <h2 className="text-xl font-bold text-[#c8401f]">2. Call Heads or Tails</h2>
             <div className="grid grid-cols-2 gap-3">
               {(["heads", "tails"] as const).map((option) => {
                 const selected = call === option;
@@ -444,8 +444,8 @@ export function MatchToss({ matchId }: { matchId: string }) {
                     onClick={() => setCall(option)}
                     className={`flex min-h-20 items-center justify-center rounded-2xl px-4 text-xl font-extrabold ring-1 disabled:opacity-60 ${
                       selected
-                        ? "bg-[#d4a84b] text-[#06231b] ring-[#d4a84b]"
-                        : "bg-[#06231b]/70 text-[#f5efdf] ring-white/15 hover:bg-[#114232]"
+                        ? "bg-[#c8401f] text-[#fff7e8] ring-[#c8401f]"
+                        : "bg-[#ece0c6]/70 text-[#1e1912] ring-[#1e1912]/18 hover:bg-[#e2d3b2]"
                     }`}
                   >
                     {titleCase(option)}
@@ -453,7 +453,7 @@ export function MatchToss({ matchId }: { matchId: string }) {
                 );
               })}
             </div>
-            <p className="text-sm text-[#f5efdf]/65">
+            <p className="text-sm text-[#1e1912]/65">
               A true 50–50 draw. Once the coin is flipped the result is saved and cannot be
               tossed again.
             </p>
@@ -473,11 +473,11 @@ export function MatchToss({ matchId }: { matchId: string }) {
       {phase === "decision" && (
         <section className="card space-y-4 p-5">
           <div>
-            <h2 className="text-xl font-bold text-[#d4a84b]">
+            <h2 className="text-xl font-bold text-[#c8401f]">
               {captainName(match.toss_winner as Side)}, what will{" "}
               {teamName(match, match.toss_winner as Side)} do?
             </h2>
-            <p className="mt-1 text-sm text-[#f5efdf]/65">
+            <p className="mt-1 text-sm text-[#1e1912]/65">
               The toss result is already saved. Pick once — this choice is final.
             </p>
           </div>
@@ -501,31 +501,31 @@ export function MatchToss({ matchId }: { matchId: string }) {
       {phase === "done" && (
         <section className="card space-y-4 p-5">
           <div>
-            <h2 className="text-xl font-bold text-[#d4a84b]">Ready for the first ball</h2>
-            <p className="mt-1 text-[#f5efdf]/80">
+            <h2 className="text-xl font-bold text-[#c8401f]">Ready for the first ball</h2>
+            <p className="mt-1 text-[#1e1912]/80">
               {teamName(match, match.toss_winner as Side)} will {match.toss_decision} first.{" "}
               {teamName(match, otherSide(match.toss_winner as Side))} will{" "}
               {match.toss_decision === "bat" ? "bowl" : "bat"} first.
             </p>
           </div>
-          <dl className="grid gap-3 rounded-xl bg-[#06231b]/60 p-4 text-sm ring-1 ring-white/10 sm:grid-cols-2">
+          <dl className="grid gap-3 rounded-xl bg-[#ece0c6]/60 p-4 text-sm ring-1 ring-[#1e1912]/12 sm:grid-cols-2">
             <div>
-              <dt className="text-[#f5efdf]/60">Called by</dt>
-              <dd className="font-bold text-[#f5efdf]">
+              <dt className="text-[#1e1912]/60">Called by</dt>
+              <dd className="font-bold text-[#1e1912]">
                 {captainName(match.toss_called_by as Side)} ({teamName(match, match.toss_called_by as Side)})
               </dd>
             </div>
             <div>
-              <dt className="text-[#f5efdf]/60">Call</dt>
-              <dd className="font-bold text-[#f5efdf]">{titleCase(match.toss_call ?? "")}</dd>
+              <dt className="text-[#1e1912]/60">Call</dt>
+              <dd className="font-bold text-[#1e1912]">{titleCase(match.toss_call ?? "")}</dd>
             </div>
             <div>
-              <dt className="text-[#f5efdf]/60">Coin showed</dt>
-              <dd className="font-bold text-[#f5efdf]">{titleCase(match.toss_result ?? "")}</dd>
+              <dt className="text-[#1e1912]/60">Coin showed</dt>
+              <dd className="font-bold text-[#1e1912]">{titleCase(match.toss_result ?? "")}</dd>
             </div>
             <div>
-              <dt className="text-[#f5efdf]/60">Toss winner</dt>
-              <dd className="font-bold text-[#f5efdf]">
+              <dt className="text-[#1e1912]/60">Toss winner</dt>
+              <dd className="font-bold text-[#1e1912]">
                 {teamName(match, match.toss_winner as Side)} — chose to {match.toss_decision} first
               </dd>
             </div>

@@ -7,36 +7,39 @@
    colours, fonts, button sizes, radius, shadows.
    Components use these tokens (bg-pitch, text-gold, …)
    or the CSS classes below (.btn-primary, .input, .card).
-   Deep green + gold matched to the crest (PRD §8).
-   "Royal Emerald" finish: deep emerald shadows, champagne-gold accents.
+
+   "Matchbook" finish: warm scorebook paper, ink-black type,
+   one vermilion accent (like the seam on a cricket ball) and
+   hard offset shadows, the way a printed match card sits on a table.
    ============================================================ */
 @theme inline {
   /* Colours */
-  --color-pitch: #04120d;        /* page background (deepest emerald) */
-  --color-pitch-2: #0a2a20;      /* cards / panels */
-  --color-pitch-3: #123f30;      /* hover / raised */
-  --color-header: #03100b;       /* header/footer bar */
-  --color-gold: #d8b25e;         /* primary accent (crest gold) */
-  --color-gold-hi: #f2d992;      /* champagne highlight */
-  --color-gold-2: #b8893a;       /* gold pressed/hover */
-  --color-cream: #f7f1e3;        /* main text on dark */
-  --color-navy: #0b1d3a;         /* crest navy, avatars */
-  --color-field: #051711;        /* input / dropdown background */
-  --color-ring: rgb(216 178 94 / 0.24);  /* gold-tinted outline */
-  --color-danger: #991b1b;       /* delete / errors */
-  --color-danger-bg: #450a0a;    /* error banner background */
+  --color-pitch: #f0e5cf;        /* page background (warm paper) */
+  --color-pitch-2: #fbf5e7;      /* cards / panels (fresh page) */
+  --color-pitch-3: #e7d9bd;      /* raised / hover (tan) */
+  --color-header: #f7eedb;       /* masthead / footer paper */
+  --color-gold: #c8401f;         /* primary accent (vermilion) */
+  --color-gold-hi: #e0623f;      /* lighter accent */
+  --color-gold-2: #a93417;       /* accent pressed/hover */
+  --color-cream: #1e1912;        /* main text (ink) */
+  --color-navy: #1e1912;         /* avatars (ink) */
+  --color-field: #fffaf0;        /* input / dropdown background */
+  --color-ring: rgb(30 25 18 / 0.22);  /* ink-tinted outline */
+  --color-danger: #a3231a;       /* delete / errors */
+  --color-danger-bg: #fbe4de;    /* error banner background */
+  --color-ink: #1e1912;          /* ink for shadows and rules */
 
   /* Fonts (set in layout.tsx via next/font) */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-cinzel), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
 
   /* Sizes — PRD §8: buttons at least 56px, large text */
   --btn-height: 3.5rem;          /* 56px */
-  --btn-radius: 0.85rem;
-  --card-radius: 1.15rem;
-  --input-radius: 0.85rem;
-  --shadow-card: 0 16px 34px rgb(0 0 0 / 0.42);
+  --btn-radius: 0.8rem;
+  --card-radius: 1rem;
+  --input-radius: 0.8rem;
+  --shadow-card: 0 3px 0 rgb(30 25 18 / 0.92), 0 14px 26px rgb(74 48 22 / 0.12);
 }
 
 html {
@@ -51,77 +54,102 @@ body {
   min-height: 100dvh;
 }
 
-/* Ambient "stadium lights": a warm gold glow behind the top of the page
-   fading into deep emerald. Fixed, so it stays still while scrolling. */
+/* Paper wash: warm light from the top-left, a faint vermilion blush in the
+   corner and a scored edge at the bottom. Fixed, so it stays still while
+   scrolling. */
 body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgb(200 64 31 / 0.09), transparent 62%),
+    radial-gradient(760px 480px at 6% 8%, rgb(255 250 238 / 0.75), transparent 66%),
+    linear-gradient(180deg, #f4ead6 0%, #f0e5cf 48%, #e8dabd 100%);
+}
+
+/* Paper grain over everything (very light, never blocks taps). */
+body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(900px 560px at 50% -6%, rgb(216 178 94 / 0.16), transparent 66%),
-    radial-gradient(1100px 760px at 50% 6%, #0d3a2c 0%, transparent 72%),
-    linear-gradient(180deg, #071c15 0%, #04120d 46%, #020b08 100%);
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.32 0 0 0 0 0.2 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
-  background: rgb(216 178 94 / 0.35);
-  color: #fffdf7;
+  background: rgb(200 64 31 / 0.24);
+  color: #1e1912;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 /* ---------- Shared components (use these classes in JSX) ---------- */
 
-/* Primary gold button — min 56px high (PRD §8) */
+/* Primary button — vermilion card with a hard ink edge, min 56px (PRD §8) */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   min-height: var(--btn-height);
   padding: 0 1.5rem;
   border-radius: var(--btn-radius);
-  background: linear-gradient(180deg, #f0d38a 0%, #dcb765 42%, #bd9042 100%);
-  color: #1b1305;
-  font-weight: 800;
-  font-size: 1.125rem;
-  letter-spacing: 0.01em;
+  background: var(--color-gold);
+  color: #fff7e8;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.005em;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    inset 0 -1px 0 rgb(0 0 0 / 0.28),
-    0 10px 24px rgb(0 0 0 / 0.38);
-  transition: filter 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+    inset 0 0 0 1.5px var(--color-ink),
+    0 3px 0 0 var(--color-ink),
+    0 10px 18px rgb(74 30 12 / 0.18);
+  transition: background 140ms ease, transform 120ms ease, box-shadow 140ms ease;
   cursor: pointer;
 }
-.btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
-.btn-primary:active:not(:disabled) { transform: translateY(1px); filter: brightness(0.97); }
-.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary:hover:not(:disabled) { background: var(--color-gold-hi); }
+.btn-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink), 0 0 0 0 var(--color-ink), 0 4px 8px rgb(74 30 12 / 0.16);
+}
+.btn-primary:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
-/* Secondary / ghost button */
+/* Secondary / ghost button — a paper tile with the same ink edge */
 .btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   min-height: var(--btn-height);
   padding: 0 1.25rem;
   border-radius: var(--btn-radius);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.04) 100%);
-  color: var(--color-cream);
+  background: #fffaf0;
+  color: var(--color-ink);
   font-weight: 700;
   box-shadow:
-    inset 0 0 0 1px rgb(216 178 94 / 0.3),
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 6px 16px rgb(0 0 0 / 0.25);
-  transition: background 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+    inset 0 0 0 1.5px var(--color-ink),
+    0 3px 0 0 var(--color-ink),
+    0 8px 14px rgb(74 48 22 / 0.1);
+  transition: background 140ms ease, transform 120ms ease, box-shadow 140ms ease;
   cursor: pointer;
 }
-.btn-ghost:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.08) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgb(216 178 94 / 0.5),
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 8px 20px rgb(0 0 0 / 0.3);
+.btn-ghost:hover:not(:disabled) { background: #f3e8d0; }
+.btn-ghost:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink), 0 0 0 0 var(--color-ink), 0 3px 6px rgb(74 48 22 / 0.12);
 }
-.btn-ghost:active:not(:disabled) { transform: translateY(1px); }
+.btn-ghost:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
 .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Destructive button */
@@ -129,21 +157,29 @@ body::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   min-height: var(--btn-height);
   padding: 0 1.25rem;
   border-radius: var(--btn-radius);
-  background: linear-gradient(180deg, #b42318 0%, #8f1b12 100%);
-  color: #fff;
+  background: var(--color-danger);
+  color: #fff7e8;
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 8px 18px rgb(0 0 0 / 0.3);
-  transition: filter 140ms ease, transform 120ms ease;
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-ink),
+    0 3px 0 0 var(--color-ink),
+    0 8px 14px rgb(74 20 14 / 0.18);
+  transition: filter 140ms ease, transform 120ms ease, box-shadow 140ms ease;
   cursor: pointer;
 }
-.btn-danger:hover:not(:disabled) { filter: brightness(1.12); }
-.btn-danger:active:not(:disabled) { transform: translateY(1px); }
-.btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-danger:hover:not(:disabled) { filter: brightness(1.1); }
+.btn-danger:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink), 0 0 0 0 var(--color-ink);
+}
+.btn-danger:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.btn-danger:disabled { opacity: 0.55; cursor: not-allowed; }
 
-/* Text inputs & selects */
+/* Text inputs & selects — a clean field on the paper */
 .input {
   width: 100%;
   min-height: var(--btn-height);
@@ -151,13 +187,16 @@ body::before {
   border-radius: var(--input-radius);
   background: var(--color-field);
   color: var(--color-cream);
-  box-shadow: inset 0 0 0 1px var(--color-ring), inset 0 2px 6px rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 0 0 1.5px rgb(30 25 18 / 0.35);
   outline: none;
   font-size: 1.125rem;
+  font-weight: 500;
   transition: box-shadow 140ms ease;
 }
-.input::placeholder { color: rgb(247 241 227 / 0.42); }
-.input:focus { box-shadow: inset 0 0 0 2px var(--color-gold), 0 0 0 4px rgb(216 178 94 / 0.16); }
+.input::placeholder { color: rgb(30 25 18 / 0.42); }
+.input:focus {
+  box-shadow: inset 0 0 0 2px var(--color-gold), 0 0 0 4px rgb(200 64 31 / 0.16);
+}
 
 /* Password row: input + Show/Hide button (both 56px tall, PRD §8) */
 .password-row { display: flex; gap: 0.5rem; }
@@ -171,15 +210,16 @@ body::before {
   min-height: var(--btn-height);
   padding: 0 0.9rem;
   border-radius: var(--input-radius);
-  background: var(--color-pitch-3);
-  color: var(--color-gold);
+  background: #f3e8d0;
+  color: var(--color-ink);
   font-weight: 700;
   font-size: 1rem;
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px var(--color-ring);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink), 0 2px 0 0 var(--color-ink);
 }
-.password-toggle:hover { background: #17513e; }
-.password-toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-gold); }
+.password-toggle:hover { background: #e2d3b2; }
+.password-toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-gold), 0 2px 0 0 var(--color-ink); }
+.password-toggle[aria-pressed="true"] { background: var(--color-gold); color: #fff7e8; }
 
 /* Custom dropdown (src/components/Select.tsx) — one theme, no native popup */
 .select-trigger {
@@ -193,18 +233,18 @@ body::before {
   border-radius: var(--input-radius);
   background: var(--color-field);
   color: var(--color-cream);
-  box-shadow: inset 0 0 0 1px var(--color-ring), inset 0 2px 6px rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 0 0 1.5px rgb(30 25 18 / 0.35);
   font-size: 1.125rem;
   font-weight: 600;
   text-align: left;
   transition: box-shadow 140ms ease;
   cursor: pointer;
 }
-.select-trigger:hover { box-shadow: inset 0 0 0 1px rgb(216 178 94 / 0.5), inset 0 2px 6px rgb(0 0 0 / 0.35); }
+.select-trigger:hover { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
 .select-trigger:focus-visible,
 .select-trigger[aria-expanded="true"] {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--color-gold), 0 0 0 4px rgb(216 178 94 / 0.16);
+  box-shadow: inset 0 0 0 2px var(--color-gold), 0 0 0 4px rgb(200 64 31 / 0.16);
 }
 .select-trigger:disabled { opacity: 0.6; cursor: not-allowed; }
 .select-chevron { flex-shrink: 0; color: var(--color-gold); transition: transform 150ms ease; }
@@ -214,13 +254,16 @@ body::before {
   z-index: 40;
   left: 0;
   right: 0;
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
   padding: 0.4rem;
   max-height: 17rem;
   overflow-y: auto;
   border-radius: var(--input-radius);
   background: var(--color-pitch-2);
-  box-shadow: inset 0 0 0 1px rgb(216 178 94 / 0.3), 0 22px 48px rgb(0 0 0 / 0.6);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-ink),
+    0 4px 0 0 var(--color-ink),
+    0 20px 34px rgb(74 48 22 / 0.22);
   outline: none;
 }
 .select-option {
@@ -231,15 +274,15 @@ body::before {
   width: 100%;
   min-height: 3.25rem;
   padding: 0 0.9rem;
-  border-radius: 0.65rem;
+  border-radius: 0.6rem;
   color: var(--color-cream);
   font-size: 1.0625rem;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
-.select-option.is-active { background: rgb(255 255 255 / 0.09); }
-.select-option[aria-selected="true"] { color: var(--color-gold); background: rgb(212 168 75 / 0.12); }
+.select-option.is-active { background: rgb(30 25 18 / 0.07); }
+.select-option[aria-selected="true"] { color: var(--color-gold); background: rgb(200 64 31 / 0.1); }
 .select-option-check { flex-shrink: 0; color: var(--color-gold); }
 
 /* Player photo picker & avatar */
@@ -253,47 +296,54 @@ body::before {
   height: 5.5rem;
   overflow: hidden;
   border-radius: 9999px;
-  background: var(--color-navy);
-  color: var(--color-gold);
+  background: var(--color-ink);
+  color: #f7eedb;
+  font-family: var(--font-display), Georgia, serif;
   font-size: 1.5rem;
   font-weight: 800;
-  box-shadow: 0 0 0 2px var(--color-gold);
+  box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 4px var(--color-gold);
 }
 .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
 .photo-picker label.btn-ghost { cursor: pointer; }
-.photo-remove { color: #fecaca; }
+.photo-remove { color: var(--color-danger); }
 
-/* Cards / panels: emerald surface, soft top sheen, fine gold hairline.
+/* Cards / panels: a fresh page on the paper with an ink keyline and a hard
+   offset shadow (a printed match card resting on a table).
    (Background-color stays separate so hover:bg-[…] on rows still shows.) */
 .card {
   background-color: var(--color-pitch-2);
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.065) 0%, rgb(255 255 255 / 0) 38%);
   border-radius: var(--card-radius);
   box-shadow:
-    inset 0 0 0 1px rgb(216 178 94 / 0.18),
-    inset 0 1px 0 rgb(255 255 255 / 0.07),
-    var(--shadow-card);
+    inset 0 0 0 1.5px var(--color-ink),
+    0 3px 0 0 var(--color-ink),
+    0 14px 26px rgb(74 48 22 / 0.12);
 }
 
 /* Error banner */
 .alert-error {
   border-radius: var(--card-radius);
   background: var(--color-danger-bg);
+  color: #7a1a12;
   padding: 1rem;
   font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px rgb(163 35 26 / 0.55);
 }
 
-/* Headings: engraved league look — display serif in champagne-gold foil */
+/* Headings: big ink serif, sentence case, tight — like a match card headline */
 .h-gold {
   font-family: var(--font-display), Georgia, "Times New Roman", serif;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.035em;
-  color: var(--color-gold); /* fallback if background-clip: text is unsupported */
-  background-image: linear-gradient(180deg, #f9e7b6 0%, #e6c47a 38%, #c99b46 66%, #efd593 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+  color: var(--color-ink);
+}
+
+/* Small stamp-style labels (the CSS hooks are reused by few screens). */
+.score-num {
+  font-family: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.02em;
 }
 
 /* On/off switch used for match rules (role="switch") */
@@ -306,8 +356,8 @@ body::before {
   height: 2.25rem;
   padding: 0.2rem;
   border-radius: 9999px;
-  background: rgb(255 255 255 / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  background: #d9c9a8;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
   cursor: pointer;
   transition: background 150ms ease;
 }
@@ -316,19 +366,20 @@ body::before {
   width: 1.85rem;
   height: 1.85rem;
   border-radius: 9999px;
-  background: var(--color-cream);
+  background: #fffaf0;
+  box-shadow: 0 0 0 1.5px var(--color-ink);
   transform: translateX(0);
   transition: transform 150ms ease, background 150ms ease;
 }
 .switch[aria-checked="true"] { background: var(--color-gold); }
 .switch[aria-checked="true"] .switch-knob {
   transform: translateX(1.5rem);
-  background: var(--color-pitch);
+  background: #fff7e8;
 }
-.switch:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-gold); }
+.switch:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ink); }
 .switch:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* Toss coin — a real two-sided coin: gold HEADS face in front, green-gold
+/* Toss coin — a real two-sided coin: vermilion HEADS face in front, ink
    TAILS face on the back. The flip spins a random number of turns and lands
    on the face that matches the saved result. Animation only while flipping,
    off for reduced-motion users. */
@@ -357,15 +408,17 @@ body::before {
   user-select: none;
 }
 .coin-face-heads {
-  background: linear-gradient(160deg, #f2d992 0%, #d4a84b 52%, #a97c34 100%);
-  color: #1b1305;
-  box-shadow: inset 0 0 0 6px var(--color-gold-2), inset 0 0 0 9px rgb(6 35 27 / 0.28), 0 16px 30px rgb(0 0 0 / 0.4);
+  background: var(--color-gold);
+  color: #fff7e8;
+  font-family: var(--font-display), Georgia, serif;
+  box-shadow: inset 0 0 0 6px var(--color-ink), inset 0 0 0 9px rgb(255 247 232 / 0.35), 0 8px 0 0 var(--color-ink), 0 16px 24px rgb(74 30 12 / 0.25);
 }
 .coin-face-tails {
-  background: var(--color-pitch-3);
-  color: var(--color-gold);
+  background: #f3e8d0;
+  color: var(--color-ink);
+  font-family: var(--font-display), Georgia, serif;
   transform: rotateY(180deg);
-  box-shadow: inset 0 0 0 6px var(--color-gold), inset 0 0 0 9px rgb(212 168 75 / 0.3), 0 16px 30px rgb(0 0 0 / 0.4);
+  box-shadow: inset 0 0 0 6px var(--color-ink), inset 0 0 0 9px rgb(200 64 31 / 0.4), 0 8px 0 0 var(--color-ink), 0 16px 24px rgb(74 48 22 / 0.2);
 }
 .coin-face-small {
   font-size: 1.4rem;
@@ -397,5 +450,17 @@ body::before {
   .live-dot { animation: none; }
 }
 
-/* Scores and totals: digits keep their width so numbers don't jump as runs come in */
-.score-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+/* Skip link for keyboard users */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 60;
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--color-ink);
+  color: #fff7e8;
+  font-weight: 700;
+  transition: top 140ms ease;
+}
+.skip-link:focus { top: 0.6rem; }

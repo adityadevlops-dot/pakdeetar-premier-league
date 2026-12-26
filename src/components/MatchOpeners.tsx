@@ -63,8 +63,8 @@ function PickButton({
       onClick={onPick}
       className={`flex min-h-16 items-center gap-3 rounded-2xl p-3 text-left ring-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
         selected
-          ? "bg-[#d4a84b] text-[#06231b] ring-[#d4a84b]"
-          : "bg-[#06231b]/70 text-[#f5efdf] ring-white/15 hover:bg-[#114232]"
+          ? "bg-[#c8401f] text-[#fff7e8] ring-[#c8401f]"
+          : "bg-[#ece0c6]/70 text-[#1e1912] ring-[#1e1912]/18 hover:bg-[#e2d3b2]"
       }`}
     >
       <PlayerAvatar name={player.name} photoUrl={player.photoUrl} size="sm" />
@@ -73,7 +73,7 @@ function PickButton({
         {player.isCaptain && (
           <span
             className={`block text-xs font-bold uppercase tracking-wider ${
-              selected ? "text-[#06231b]/70" : "text-[#d4a84b]"
+              selected ? "text-[#fff7e8]/70" : "text-[#c8401f]"
             }`}
           >
             Captain
@@ -289,7 +289,7 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
   }
 
   if (loading || view.kind === "wait" || view.kind === "redirect") {
-    return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading openers…</p>;
+    return <p className="py-10 text-center text-lg text-[#1e1912]/80">Loading openers…</p>;
   }
 
   if (fatal || view.kind === "message") {
@@ -319,7 +319,7 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
       <div className="mx-auto max-w-lg space-y-5 py-8 text-center">
         <MatchSteps current={3} />
         <h1 className="h-gold text-3xl">Openers</h1>
-        <p className="text-lg text-[#f5efdf]/80">{view.text}</p>
+        <p className="text-lg text-[#1e1912]/80">{view.text}</p>
         <Link href={view.href} className="btn-primary w-full">{view.label}</Link>
         <Link href="/" className="btn-ghost w-full">Back to Home</Link>
       </div>
@@ -341,7 +341,7 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
     <div className="mx-auto max-w-2xl space-y-5">
       <div>
         <h1 className="h-gold text-3xl">{second ? "Second innings openers" : "Openers"}</h1>
-        <p className="mt-1 text-[#f5efdf]/80">
+        <p className="mt-1 text-[#1e1912]/80">
           {match.team_a_name} vs {match.team_b_name} · {match.overs} over
           {match.overs === 1 ? "" : "s"} per side
         </p>
@@ -351,15 +351,15 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
 
       {second && firstScore && view.firstBattingTeam && (
         <section className="card space-y-2 p-5">
-          <p className="text-[#f5efdf]/80">
+          <p className="text-[#1e1912]/80">
             {teamName(match, view.firstBattingTeam)} scored{" "}
-            <span className="font-extrabold text-[#f5efdf]">
+            <span className="font-extrabold text-[#1e1912]">
               {firstScore.runs}/{firstScore.wickets}
             </span>{" "}
             in the first innings.
           </p>
           {target !== null && (
-            <p className="text-xl font-extrabold text-[#d4a84b]">
+            <p className="text-xl font-extrabold text-[#c8401f]">
               {battingName} need {target} run{target === 1 ? "" : "s"} to win from {match.overs}{" "}
               over{match.overs === 1 ? "" : "s"}.
             </p>
@@ -375,8 +375,8 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
 
       <section className="card space-y-3 p-5">
         <div>
-          <h2 className="text-xl font-bold text-[#d4a84b]">1. Who is on strike?</h2>
-          <p className="mt-1 text-sm text-[#f5efdf]/65">
+          <h2 className="text-xl font-bold text-[#c8401f]">1. Who is on strike?</h2>
+          <p className="mt-1 text-sm text-[#1e1912]/65">
             Batting: {battingName}. The striker faces the first ball.
           </p>
         </div>
@@ -395,8 +395,8 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
 
       <section className="card space-y-3 p-5">
         <div>
-          <h2 className="text-xl font-bold text-[#d4a84b]">2. Who is at the other end?</h2>
-          <p className="mt-1 text-sm text-[#f5efdf]/65">The non-striker.</p>
+          <h2 className="text-xl font-bold text-[#c8401f]">2. Who is at the other end?</h2>
+          <p className="mt-1 text-sm text-[#1e1912]/65">The non-striker.</p>
         </div>
         <div className="grid gap-2 min-[420px]:grid-cols-2">
           {batters.map((p) => (
@@ -413,8 +413,8 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
 
       <section className="card space-y-3 p-5">
         <div>
-          <h2 className="text-xl font-bold text-[#d4a84b]">3. Opening bowler</h2>
-          <p className="mt-1 text-sm text-[#f5efdf]/65">Bowling: {bowlingName}.</p>
+          <h2 className="text-xl font-bold text-[#c8401f]">3. Opening bowler</h2>
+          <p className="mt-1 text-sm text-[#1e1912]/65">Bowling: {bowlingName}.</p>
         </div>
         <div className="grid gap-2 min-[420px]:grid-cols-2">
           {bowlers.map((p) => (
@@ -431,7 +431,7 @@ export function MatchOpeners({ matchId }: { matchId: string }) {
 
       <div className="space-y-2">
         {!ready && (
-          <p className="text-center text-sm text-[#f5efdf]/65">
+          <p className="text-center text-sm text-[#1e1912]/65">
             Pick both batters and the opening bowler to start.
           </p>
         )}

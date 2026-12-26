@@ -158,12 +158,12 @@ function PlayerButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex min-h-16 items-center gap-3 rounded-2xl bg-[#06231b]/70 p-3 text-left text-[#f5efdf] ring-1 ring-white/15 transition-colors hover:bg-[#114232] disabled:cursor-not-allowed disabled:opacity-45"
+      className="flex min-h-16 items-center gap-3 rounded-2xl bg-[#ece0c6]/70 p-3 text-left text-[#1e1912] ring-1 ring-[#1e1912]/18 transition-colors hover:bg-[#e2d3b2] disabled:cursor-not-allowed disabled:opacity-45"
     >
       <PlayerAvatar name={player.name} photoUrl={player.photoUrl} size="sm" />
       <span className="min-w-0">
         <span className="block truncate text-base font-extrabold sm:text-lg">{player.name}</span>
-        {note && <span className="block text-xs font-semibold text-[#f5efdf]/65">{note}</span>}
+        {note && <span className="block text-xs font-semibold text-[#1e1912]/65">{note}</span>}
       </span>
     </button>
   );
@@ -183,9 +183,9 @@ function ChoiceButton({
   tone?: "plain" | "gold" | "danger";
 }) {
   const tones = {
-    plain: "bg-[#0b3226] text-[#f5efdf] ring-white/15 hover:bg-[#114232]",
-    gold: "bg-[#d4a84b] text-[#06231b] ring-[#d4a84b] hover:bg-[#b8893a]",
-    danger: "bg-[var(--color-danger)] text-white ring-red-400/40 hover:brightness-110",
+    plain: "bg-[#fffaf0] text-[#1e1912] ring-[#1e1912] shadow-[0_2px_0_0_#1e1912] hover:bg-[#f3e8d0]",
+    gold: "bg-[#c8401f] text-[#fff7e8] ring-[#1e1912] shadow-[0_2px_0_0_#1e1912] hover:bg-[#e0623f]",
+    danger: "bg-[var(--color-danger)] text-[#fff7e8] ring-[#1e1912] shadow-[0_2px_0_0_#1e1912] hover:brightness-110",
   } as const;
   return (
     <button
@@ -216,8 +216,8 @@ function PanelShell({
   return (
     <section className="card space-y-3 p-4 sm:p-5">
       <div>
-        <h2 className="text-xl font-bold text-[#d4a84b]">{title}</h2>
-        {hint && <p className="mt-1 text-sm text-[#f5efdf]/70">{hint}</p>}
+        <h2 className="text-xl font-bold text-[#c8401f]">{title}</h2>
+        {hint && <p className="mt-1 text-sm text-[#1e1912]/70">{hint}</p>}
       </div>
       {children}
       <button type="button" onClick={onCancel} disabled={busy} className="btn-ghost min-h-14 w-full">
@@ -258,54 +258,54 @@ function ScoreStrip({
     <section className="card space-y-4 p-4 sm:p-5" aria-label="Score">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="truncate text-base font-bold text-[#f5efdf]">{battingName} batting</p>
-          <p className="truncate text-xs text-[#f5efdf]/60">vs {bowlingName}</p>
+          <p className="truncate text-base font-bold text-[#1e1912]">{battingName} batting</p>
+          <p className="truncate text-xs text-[#1e1912]/60">vs {bowlingName}</p>
         </div>
         <p className="flex items-baseline gap-2">
-          <span className="text-4xl font-extrabold leading-none text-[#d4a84b]" aria-live="polite">
+          <span className="text-4xl font-extrabold leading-none text-[#c8401f]" aria-live="polite">
             {state.runs}
-            <span className="text-[#f5efdf]/60">/</span>
+            <span className="text-[#1e1912]/60">/</span>
             {state.wickets}
           </span>
-          <span className="text-lg font-bold text-[#f5efdf]/85">
+          <span className="text-lg font-bold text-[#1e1912]/85">
             ({formatOvers(state.legalBalls)}/{rules.overs} ov)
           </span>
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2 text-sm font-semibold">
-        <span className="rounded-lg bg-white/5 px-3 py-1.5 ring-1 ring-white/10">
+        <span className="rounded-lg bg-[#1e1912]/5 px-3 py-1.5 ring-1 ring-[#1e1912]/12">
           Run rate {runRate(state).toFixed(2)}
         </span>
         {innings === 2 && need !== null && (
-          <span className="rounded-lg bg-[#d4a84b]/15 px-3 py-1.5 text-[#d4a84b] ring-1 ring-[#d4a84b]/40">
+          <span className="rounded-lg bg-[#c8401f]/15 px-3 py-1.5 text-[#c8401f] ring-1 ring-[#c8401f]/40">
             Need {plural(need, "run")} from {plural(left, "ball")}
           </span>
         )}
         {state.freeHitActive && (
-          <span className="rounded-lg bg-[#d4a84b] px-3 py-1.5 font-extrabold text-[#06231b]">
+          <span className="rounded-lg bg-[#c8401f] px-3 py-1.5 font-extrabold text-[#fff7e8]">
             Free hit
           </span>
         )}
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="flex items-center gap-3 rounded-xl bg-[#06231b]/70 p-2.5 ring-1 ring-white/10">
+        <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
           <PlayerAvatar name={striker?.name ?? "New batter"} photoUrl={striker?.photoUrl} size="sm" />
           <div className="min-w-0">
             <p className="truncate font-extrabold">{striker?.name ?? "Next batter"}</p>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#d4a84b]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#c8401f]">
               {striker ? "On strike" : "Waiting for batter"}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-xl bg-[#06231b]/70 p-2.5 ring-1 ring-white/10">
+        <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
           {nonStriker ? (
             <PlayerAvatar name={nonStriker.name} photoUrl={nonStriker.photoUrl} size="sm" />
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-[#f5efdf]/50 ring-1 ring-white/15"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1e1912]/5 text-sm font-bold text-[#1e1912]/50 ring-1 ring-[#1e1912]/18"
             >
               —
             </span>
@@ -314,7 +314,7 @@ function ScoreStrip({
             <p className="truncate font-extrabold">
               {nonStriker?.name ?? (state.loneBatter ? "Batting alone" : "Next batter")}
             </p>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#1e1912]/55">
               {nonStriker
                 ? "Non-striker"
                 : state.loneBatter
@@ -325,38 +325,38 @@ function ScoreStrip({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl bg-[#06231b]/70 p-2.5 ring-1 ring-white/10">
+      <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
         <PlayerAvatar name={bowler?.name ?? "New bowler"} photoUrl={bowler?.photoUrl} size="sm" />
         <div className="min-w-0">
           <p className="truncate font-extrabold">{bowler?.name ?? "Next bowler"}</p>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#1e1912]/55">
             {bowler ? `Bowling · ${plural(bowlerOvers, "over")} completed` : "Waiting for bowler"}
           </p>
         </div>
       </div>
 
       <div>
-        <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/60">
+        <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#1e1912]/60">
           This over
         </p>
         {state.thisOver.length === 0 ? (
-          <p className="text-sm text-[#f5efdf]/55">No balls bowled yet.</p>
+          <p className="text-sm text-[#1e1912]/55">No balls bowled yet.</p>
         ) : (
           <ol className="flex flex-wrap gap-1.5">
             {state.thisOver.map((ball) => (
               <li
                 key={ball.id}
                 title={ball.description}
-                className={`flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-sm font-extrabold ${
+                className={`flex h-10 min-w-10 items-center justify-center rounded-lg px-2 text-sm font-extrabold ${
                   ball.wicket
-                    ? "bg-[var(--color-danger)] text-white ring-1 ring-red-400/50"
+                    ? "bg-[var(--color-danger)] text-[#fff7e8] ring-1 ring-[#1e1912]"
                     : !ball.legal
-                      ? "bg-white/5 text-[#d4a84b] ring-1 ring-[#d4a84b]/50"
+                      ? "bg-[#fffaf0] text-[#c8401f] ring-1 ring-[#c8401f]"
                       : ball.runs >= 4
-                        ? "bg-[#d4a84b] text-[#06231b]"
+                        ? "bg-[#c8401f] text-[#fff7e8]"
                         : ball.runs === 0
-                          ? "bg-white/10 text-[#f5efdf]/85 ring-1 ring-white/15"
-                          : "bg-[#114232] text-[#f5efdf] ring-1 ring-white/20"
+                          ? "bg-[#1e1912]/8 text-[#1e1912]/85 ring-1 ring-[#1e1912]/25"
+                          : "bg-[#e2d3b2] text-[#1e1912] ring-1 ring-[#1e1912]/25"
                 }`}
               >
                 {ball.label}
@@ -702,7 +702,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
   }
 
   if ((loading && !loaded) || needsOpeners) {
-    return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading match…</p>;
+    return <p className="py-10 text-center text-lg text-[#1e1912]/80">Loading match…</p>;
   }
 
   if (fatal) {
@@ -828,7 +828,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
   const syncBanner = syncText ? (
     <p
       role="status"
-      className="rounded-2xl bg-[#d4a84b]/15 px-4 py-3 text-sm font-semibold text-[#f5efdf] ring-1 ring-[#d4a84b]/40"
+      className="rounded-2xl bg-[#c8401f]/15 px-4 py-3 text-sm font-semibold text-[#1e1912] ring-1 ring-[#c8401f]/40"
     >
       {syncText}
     </p>
@@ -1158,7 +1158,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
     return (
       <div className="mx-auto max-w-2xl space-y-4 pb-4">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wider text-[#d4a84b]">Match complete</p>
+          <p className="text-sm font-bold uppercase tracking-wider text-[#c8401f]">Match complete</p>
           <h1 className="h-gold text-2xl sm:text-3xl">
             {match.team_a_name} vs {match.team_b_name}
           </h1>
@@ -1172,27 +1172,27 @@ export function MatchLive({ matchId }: { matchId: string }) {
         )}
         <section className="card space-y-4 p-5 text-center">
           <div>
-            <p className="text-3xl font-extrabold text-[#d4a84b]">{title}</p>
-            {margin && <p className="mt-1 text-xl font-bold text-[#f5efdf]">{margin}</p>}
+            <p className="text-3xl font-extrabold text-[#c8401f]">{title}</p>
+            {margin && <p className="mt-1 text-xl font-bold text-[#1e1912]">{margin}</p>}
             {outcome.outcome === "tie" && (
-              <p className="mt-1 text-lg text-[#f5efdf]/80">Both teams finished on the same score.</p>
+              <p className="mt-1 text-lg text-[#1e1912]/80">Both teams finished on the same score.</p>
             )}
           </div>
           <div className="grid gap-2 text-left">
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#06231b]/70 px-4 py-3 ring-1 ring-white/10">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#ece0c6]/70 px-4 py-3 ring-1 ring-[#1e1912]/12">
               <span className="min-w-0 truncate font-bold">{firstName}</span>
-              <span className="shrink-0 text-lg font-extrabold text-[#d4a84b]">
+              <span className="shrink-0 text-lg font-extrabold text-[#c8401f]">
                 {first.state.runs}/{first.state.wickets}{" "}
-                <span className="text-sm font-semibold text-[#f5efdf]/65">
+                <span className="text-sm font-semibold text-[#1e1912]/65">
                   ({formatOvers(first.state.legalBalls)} ov)
                 </span>
               </span>
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#06231b]/70 px-4 py-3 ring-1 ring-white/10">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#ece0c6]/70 px-4 py-3 ring-1 ring-[#1e1912]/12">
               <span className="min-w-0 truncate font-bold">{secondName}</span>
-              <span className="shrink-0 text-lg font-extrabold text-[#d4a84b]">
+              <span className="shrink-0 text-lg font-extrabold text-[#c8401f]">
                 {second.state.runs}/{second.state.wickets}{" "}
-                <span className="text-sm font-semibold text-[#f5efdf]/65">
+                <span className="text-sm font-semibold text-[#1e1912]/65">
                   ({formatOvers(second.state.legalBalls)} ov)
                 </span>
               </span>
@@ -1234,7 +1234,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
     return (
       <div className="mx-auto max-w-2xl space-y-4 pb-4">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wider text-[#d4a84b]">Innings break</p>
+          <p className="text-sm font-bold uppercase tracking-wider text-[#c8401f]">Innings break</p>
           <h1 className="h-gold text-2xl sm:text-3xl">
             {match.team_a_name} vs {match.team_b_name}
           </h1>
@@ -1247,15 +1247,15 @@ export function MatchLive({ matchId }: { matchId: string }) {
           </p>
         )}
         <section className="card space-y-3 p-5 text-center">
-          <p className="text-lg font-bold text-[#f5efdf]">{firstBattingName} — first innings</p>
-          <p className="text-5xl font-extrabold text-[#d4a84b]">
+          <p className="text-lg font-bold text-[#1e1912]">{firstBattingName} — first innings</p>
+          <p className="text-5xl font-extrabold text-[#c8401f]">
             {first.state.runs}
-            <span className="text-3xl text-[#f5efdf]/60">/{first.state.wickets}</span>
+            <span className="text-3xl text-[#1e1912]/60">/{first.state.wickets}</span>
           </p>
-          <p className="text-[#f5efdf]/80">
+          <p className="text-[#1e1912]/80">
             {formatOvers(first.state.legalBalls)} overs · {reasonText}
           </p>
-          <p className="mx-auto max-w-md rounded-xl bg-[#d4a84b]/10 px-4 py-3 text-lg font-bold text-[#d4a84b] ring-1 ring-[#d4a84b]/30">
+          <p className="mx-auto max-w-md rounded-xl bg-[#c8401f]/10 px-4 py-3 text-lg font-bold text-[#c8401f] ring-1 ring-[#c8401f]/30">
             {bowlingName} need {plural(target, "run")} to win from {plural(snap.rules.overs, "over")}.
           </p>
         </section>
@@ -1359,7 +1359,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
     <div className="mx-auto max-w-2xl space-y-4 pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-bold uppercase tracking-wider text-[#d4a84b]">
+          <p className="text-sm font-bold uppercase tracking-wider text-[#c8401f]">
             Innings {innings} · Live
           </p>
           <h1 className="h-gold text-2xl sm:text-3xl">
@@ -1413,19 +1413,19 @@ export function MatchLive({ matchId }: { matchId: string }) {
       {panel === null && needsBatter(state) && slot && (
         <section className="card space-y-3 p-4 sm:p-5">
           <div>
-            <h2 className="text-xl font-bold text-[#d4a84b]">
+            <h2 className="text-xl font-bold text-[#c8401f]">
               {slot === "striker"
                 ? "Who is the new batter on strike?"
                 : "Who is the new batter at the other end?"}
             </h2>
-            <p className="mt-1 text-sm text-[#f5efdf]/70">
+            <p className="mt-1 text-sm text-[#1e1912]/70">
               {lastOutName
                 ? `${lastOutName} is out. Pick the batter who comes in next.`
                 : "Pick the batter who comes in next."}
             </p>
           </div>
           {candidates.length === 0 ? (
-            <p className="text-[#f5efdf]/80">No batters are left to come in.</p>
+            <p className="text-[#1e1912]/80">No batters are left to come in.</p>
           ) : (
             <div className="grid gap-2 min-[420px]:grid-cols-2">
               {candidates.map((p) => (
@@ -1444,17 +1444,17 @@ export function MatchLive({ matchId }: { matchId: string }) {
       {panel === null && !needsBatter(state) && needsBowler(state) && (
         <section className="card space-y-3 p-4 sm:p-5">
           <div>
-            <h2 className="text-xl font-bold text-[#d4a84b]">
+            <h2 className="text-xl font-bold text-[#c8401f]">
               Over complete. Who bowls the next over?
             </h2>
             {previousBowlerId && playerMap.get(previousBowlerId) && (
-              <p className="mt-1 text-sm text-[#f5efdf]/70">
+              <p className="mt-1 text-sm text-[#1e1912]/70">
                 {playerMap.get(previousBowlerId)?.name} has finished the over.
               </p>
             )}
           </div>
           {eligibleBowlers.length === 0 ? (
-            <p className="text-[#f5efdf]/80">
+            <p className="text-[#1e1912]/80">
               No eligible bowler is available for the next over. Undo the last ball or check the
               match rules.
             </p>
@@ -1486,8 +1486,8 @@ export function MatchLive({ matchId }: { matchId: string }) {
                 onClick={() =>
                   void recordBall({ runs, extraType: "none", extraRuns: 0, wicket: null })
                 }
-                className={`flex min-h-16 items-center justify-center rounded-2xl bg-[#0b3226] text-3xl font-extrabold ring-1 ring-white/15 transition-colors hover:bg-[#114232] disabled:cursor-not-allowed disabled:opacity-45 ${
-                  runs >= 4 ? "text-[#d4a84b]" : "text-[#f5efdf]"
+                className={`flex min-h-16 items-center justify-center rounded-xl bg-[#fffaf0] text-3xl font-extrabold ring-1 ring-[#1e1912] shadow-[0_2px_0_0_#1e1912] transition-all hover:bg-[#f3e8d0] active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-45 ${
+                  runs >= 4 ? "text-[#c8401f]" : "text-[#1e1912]"
                 }`}
               >
                 {runs}
@@ -1501,10 +1501,10 @@ export function MatchLive({ matchId }: { matchId: string }) {
               onClick={() =>
                 void recordBall({ runs: 0, extraType: "wide", extraRuns: penalty, wicket: null })
               }
-              className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-white/5 px-2 text-base font-extrabold text-[#f5efdf] ring-1 ring-white/15 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex min-h-16 flex-col items-center justify-center rounded-xl bg-[#fffaf0] px-2 text-base font-extrabold text-[#1e1912] ring-1 ring-[#1e1912] shadow-[0_2px_0_0_#1e1912] transition-all hover:bg-[#f3e8d0] active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-45"
             >
               <span>Wide</span>
-              <span className="text-[11px] font-semibold text-[#f5efdf]/60">
+              <span className="text-[11px] font-semibold text-[#1e1912]/60">
                 {penalty > 0 ? "+1 run · re-bowled" : "re-bowled"}
               </span>
             </button>
@@ -1512,10 +1512,10 @@ export function MatchLive({ matchId }: { matchId: string }) {
               type="button"
               disabled={busy}
               onClick={() => setPanel({ kind: "no_ball" })}
-              className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-white/5 px-2 text-base font-extrabold text-[#f5efdf] ring-1 ring-white/15 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex min-h-16 flex-col items-center justify-center rounded-xl bg-[#fffaf0] px-2 text-base font-extrabold text-[#1e1912] ring-1 ring-[#1e1912] shadow-[0_2px_0_0_#1e1912] transition-all hover:bg-[#f3e8d0] active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-45"
             >
               <span>No Ball</span>
-              <span className="text-[11px] font-semibold text-[#f5efdf]/60">
+              <span className="text-[11px] font-semibold text-[#1e1912]/60">
                 {penalty > 0 ? "1 run + bat runs" : "bat runs"}
               </span>
             </button>
@@ -1532,10 +1532,10 @@ export function MatchLive({ matchId }: { matchId: string }) {
                   wicket: { type: "rule_out", outBatter: "striker", fielderId: null },
                 })
               }
-              className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-[#d4a84b]/15 px-2 text-base font-extrabold text-[#d4a84b] ring-1 ring-[#d4a84b]/45 transition-colors hover:bg-[#d4a84b]/25 disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex min-h-16 flex-col items-center justify-center rounded-xl bg-[#fffaf0] px-2 text-base font-extrabold text-[#c8401f] ring-1 ring-[#c8401f] shadow-[0_2px_0_0_#c8401f] transition-all hover:bg-[#c8401f]/10 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-45"
             >
               <span>Rule out</span>
-              <span className="text-[11px] font-semibold text-[#f5efdf]/65">one tap out</span>
+              <span className="text-[11px] font-semibold text-[#1e1912]/65">one tap out</span>
             </button>
             <button
               type="button"
@@ -1560,7 +1560,7 @@ export function MatchLive({ matchId }: { matchId: string }) {
           onCancel={closePanel}
           busy={busy}
         >
-          <p className="text-xs font-bold uppercase tracking-wider text-[#f5efdf]/60">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#1e1912]/60">
             Runs scored by the batter
           </p>
           <div className="grid grid-cols-5 gap-2">

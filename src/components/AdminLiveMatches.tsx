@@ -104,8 +104,8 @@ export function AdminLiveMatches() {
   return (
     <section className="w-full space-y-3 text-left" aria-label="Live and unfinished matches">
       <div>
-        <h2 className="text-xl font-bold text-[#d4a84b]">Live &amp; unfinished matches</h2>
-        <p className="mt-1 text-sm text-[#f5efdf]/65">
+        <h2 className="text-xl font-bold text-[#c8401f]">Live &amp; unfinished matches</h2>
+        <p className="mt-1 text-sm text-[#1e1912]/65">
           Admin only — these haven&apos;t finished, so they aren&apos;t in the list above. Remove
           test matches here to clear them from the home page.
         </p>
@@ -116,12 +116,12 @@ export function AdminLiveMatches() {
           <li key={match.id} className="card space-y-2 p-4">
             <Link
               href={`/match/${match.id}`}
-              className="block rounded-xl transition-colors hover:bg-[#114232]"
+              className="block rounded-xl transition-colors hover:bg-[#e2d3b2]"
             >
-              <span className="block truncate text-lg font-bold text-[#f5efdf]">
+              <span className="block truncate text-lg font-bold text-[#1e1912]">
                 {match.team_a_name} vs {match.team_b_name}
               </span>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-[#f5efdf]/60">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-[#1e1912]/60">
                 {STATUS_LABELS[match.status] ?? "In progress"} · {dateText(match.updated_at)}
               </span>
             </Link>

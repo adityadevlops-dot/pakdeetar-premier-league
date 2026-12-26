@@ -53,7 +53,7 @@ export function PlayersList() {
     <div className="space-y-5">
       <div>
         <h1 className="h-gold text-3xl">Players</h1>
-        <p className="mt-1 text-[#f5efdf]/80">
+        <p className="mt-1 text-[#1e1912]/80">
           Permanent league players. Guests appear only inside a match scorecard.
         </p>
       </div>
@@ -65,11 +65,11 @@ export function PlayersList() {
       )}
 
       {loading && !error && (
-        <p className="text-lg text-[#f5efdf]/80">Loading players…</p>
+        <p className="text-lg text-[#1e1912]/80">Loading players…</p>
       )}
 
       {!loading && !error && players.length === 0 && (
-        <p className="card p-5 text-lg text-[#f5efdf]/85">
+        <p className="card p-5 text-lg text-[#1e1912]/85">
           No players yet. League players will appear here once they are added.
         </p>
       )}

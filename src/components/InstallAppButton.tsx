@@ -140,22 +140,22 @@ export function InstallAppButton() {
         </svg>
         {busy ? "Opening…" : "Download app"}
       </button>
-      <p className="text-sm text-[#f5efdf]/70">
+      <p className="text-sm text-[#1e1912]/70">
         Phone par app ki tarah install karo — home screen se ek tap mein khulegi.
       </p>
 
       {showHelp && (
         <div
           role="status"
-          className="space-y-2 rounded-2xl bg-[#0b3226] p-4 text-left text-sm ring-1 ring-white/10"
+          className="space-y-2 rounded-2xl bg-[#f3e8d0] p-4 text-left text-sm ring-1 ring-[#1e1912]/12"
         >
-          <p className="font-bold text-[#d4a84b]">Install kaise karein</p>
+          <p className="font-bold text-[#c8401f]">Install kaise karein</p>
           {HELP_TEXT[platform].map((line) => (
-            <p key={line} className="text-[#f5efdf]/90">
+            <p key={line} className="text-[#1e1912]/90">
               {line}
             </p>
           ))}
-          <p className="text-[#f5efdf]/65">
+          <p className="text-[#1e1912]/65">
             Ek baar install hone ke baad ye browser ke bahar, normal app ki tarah khulegi.
           </p>
           <button

@@ -181,7 +181,7 @@ export function PlayerForm({
       <div>
         <span className="mb-2 block font-bold">
           Player photo (DP){" "}
-          <span className="font-normal text-[#f5efdf]/60">— optional</span>
+          <span className="font-normal text-[#1e1912]/60">— optional</span>
         </span>
         <div className="photo-picker">
           <div className="photo-preview">
@@ -222,7 +222,7 @@ export function PlayerForm({
                 </button>
               )}
             </div>
-            <p className="mt-2 text-sm text-[#f5efdf]/70">
+            <p className="mt-2 text-sm text-[#1e1912]/70">
               {converting
                 ? "Preparing your photo…"
                 : photoFile

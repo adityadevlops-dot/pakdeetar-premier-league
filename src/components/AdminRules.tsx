@@ -78,8 +78,8 @@ export function AdminRules() {
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#d4a84b]">League Rules</h1>
-          <p className="mt-1 text-[#f5efdf]/80">
+          <h1 className="text-3xl font-extrabold text-[#c8401f]">League Rules</h1>
+          <p className="mt-1 text-[#1e1912]/80">
             Write the rules in simple Hinglish. Everyone can read them on the Rules page.
           </p>
         </div>
@@ -88,7 +88,7 @@ export function AdminRules() {
         </Link>
       </div>
 
-      {loading && <p className="text-lg text-[#f5efdf]/80">Loading rules…</p>}
+      {loading && <p className="text-lg text-[#1e1912]/80">Loading rules…</p>}
 
       {fatal && (
         <p role="alert" className="alert-error">
@@ -102,7 +102,7 @@ export function AdminRules() {
             <label htmlFor="rules-body" className="block text-lg font-bold">
               Rules text
             </label>
-            <p className="text-sm text-[#f5efdf]/65">
+            <p className="text-sm text-[#1e1912]/65">
               Start each rule with a number, like &ldquo;1. Toss&rdquo;, &ldquo;2. Overs&rdquo;. Leave a
               blank line between rules. Each numbered rule becomes its own card on the Rules page.
             </p>
@@ -119,7 +119,7 @@ export function AdminRules() {
               placeholder={"1. Toss\nDono captain toss karenge…"}
               className="input min-h-96 resize-y py-3 leading-relaxed"
             />
-            <p className="text-right text-sm text-[#f5efdf]/55">
+            <p className="text-right text-sm text-[#1e1912]/55">
               {body.length.toLocaleString("en-IN")} / {MAX_LENGTH.toLocaleString("en-IN")}
             </p>
           </section>
@@ -133,7 +133,7 @@ export function AdminRules() {
           {saved && (
             <p
               role="status"
-              className="rounded-xl bg-[#0b3226] p-4 font-semibold text-[#d4a84b] ring-1 ring-[#d4a84b]/50"
+              className="rounded-xl bg-[#f3e8d0] p-4 font-semibold text-[#c8401f] ring-1 ring-[#c8401f]/50"
             >
               Rules saved. They are live on the Rules page now.
             </p>

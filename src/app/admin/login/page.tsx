@@ -75,7 +75,7 @@ export default function AdminLoginPage() {
           height={106}
         />
         <h1 className="h-gold text-3xl">Admin Login</h1>
-        <p className="text-[#f5efdf]/80">Admin only. Sign in to manage league players.</p>
+        <p className="text-[#1e1912]/80">Admin only. Sign in to manage league players.</p>
       </div>
 
       <form onSubmit={onSubmit} className="card space-y-4 p-5">

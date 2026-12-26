@@ -123,54 +123,54 @@ function LiveScore({
     <section className="card space-y-4 p-4 sm:p-5" aria-label="Live score">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="truncate text-base font-bold text-[#f5efdf]">{battingName} batting</p>
-          <p className="truncate text-xs text-[#f5efdf]/60">vs {bowlingName}</p>
+          <p className="truncate text-base font-bold text-[#1e1912]">{battingName} batting</p>
+          <p className="truncate text-xs text-[#1e1912]/60">vs {bowlingName}</p>
         </div>
         <p className="flex items-baseline gap-2">
-          <span className="score-num text-4xl font-extrabold leading-none text-[#d4a84b]" aria-live="polite">
+          <span className="score-num text-4xl font-extrabold leading-none text-[#c8401f]" aria-live="polite">
             {state.runs}
-            <span className="text-[#f5efdf]/60">/</span>
+            <span className="text-[#1e1912]/60">/</span>
             {state.wickets}
           </span>
-          <span className="text-lg font-bold text-[#f5efdf]/85">
+          <span className="text-lg font-bold text-[#1e1912]/85">
             ({formatOvers(state.legalBalls)}/{rules.overs} ov)
           </span>
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2 text-sm font-semibold">
-        <span className="rounded-lg bg-white/5 px-3 py-1.5 ring-1 ring-white/10">
+        <span className="rounded-lg bg-[#1e1912]/5 px-3 py-1.5 ring-1 ring-[#1e1912]/12">
           Innings {innings} · Run rate {runRate(state).toFixed(2)}
         </span>
         {innings === 2 && need !== null && (
-          <span className="rounded-lg bg-[#d4a84b]/15 px-3 py-1.5 text-[#d4a84b] ring-1 ring-[#d4a84b]/40">
+          <span className="rounded-lg bg-[#c8401f]/15 px-3 py-1.5 text-[#c8401f] ring-1 ring-[#c8401f]/40">
             Need {plural(need, "run")} from {plural(left, "ball")}
           </span>
         )}
         {state.freeHitActive && (
-          <span className="rounded-lg bg-[#d4a84b] px-3 py-1.5 font-extrabold text-[#06231b]">
+          <span className="rounded-lg bg-[#c8401f] px-3 py-1.5 font-extrabold text-[#fff7e8]">
             Free hit
           </span>
         )}
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="flex items-center gap-3 rounded-xl bg-[#06231b]/70 p-2.5 ring-1 ring-white/10">
+        <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
           <PlayerAvatar name={striker?.name ?? "New batter"} photoUrl={striker?.photoUrl} size="sm" />
           <div className="min-w-0">
             <p className="truncate font-extrabold">{striker?.name ?? "Next batter"}</p>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#d4a84b]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#c8401f]">
               {striker ? "On strike" : "Waiting for batter"}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-xl bg-[#06231b]/70 p-2.5 ring-1 ring-white/10">
+        <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
           {nonStriker ? (
             <PlayerAvatar name={nonStriker.name} photoUrl={nonStriker.photoUrl} size="sm" />
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-[#f5efdf]/50 ring-1 ring-white/15"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1e1912]/5 text-sm font-bold text-[#1e1912]/50 ring-1 ring-[#1e1912]/18"
             >
               —
             </span>
@@ -179,7 +179,7 @@ function LiveScore({
             <p className="truncate font-extrabold">
               {nonStriker?.name ?? (state.loneBatter ? "Batting alone" : "Next batter")}
             </p>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#1e1912]/55">
               {nonStriker
                 ? "Non-striker"
                 : state.loneBatter
@@ -190,38 +190,38 @@ function LiveScore({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl bg-[#06231b]/70 p-2.5 ring-1 ring-white/10">
+      <div className="flex items-center gap-3 rounded-xl bg-[#ece0c6]/70 p-2.5 ring-1 ring-[#1e1912]/12">
         <PlayerAvatar name={bowler?.name ?? "New bowler"} photoUrl={bowler?.photoUrl} size="sm" />
         <div className="min-w-0">
           <p className="truncate font-extrabold">{bowler?.name ?? "Next bowler"}</p>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#f5efdf]/55">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#1e1912]/55">
             {bowler ? `Bowling · ${plural(bowlerOvers, "over")} completed` : "Waiting for bowler"}
           </p>
         </div>
       </div>
 
       <div>
-        <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#f5efdf]/60">
+        <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#1e1912]/60">
           This over
         </p>
         {state.thisOver.length === 0 ? (
-          <p className="text-sm text-[#f5efdf]/55">No balls bowled yet.</p>
+          <p className="text-sm text-[#1e1912]/55">No balls bowled yet.</p>
         ) : (
           <ol className="flex flex-wrap gap-1.5">
             {state.thisOver.map((ball) => (
               <li
                 key={ball.id}
                 title={ball.description}
-                className={`flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-sm font-extrabold ${
+                className={`flex h-10 min-w-10 items-center justify-center rounded-lg px-2 text-sm font-extrabold ${
                   ball.wicket
-                    ? "bg-[var(--color-danger)] text-white ring-1 ring-red-400/50"
+                    ? "bg-[var(--color-danger)] text-[#fff7e8] ring-1 ring-[#1e1912]"
                     : !ball.legal
-                      ? "bg-white/5 text-[#d4a84b] ring-1 ring-[#d4a84b]/50"
+                      ? "bg-[#fffaf0] text-[#c8401f] ring-1 ring-[#c8401f]"
                       : ball.runs >= 4
-                        ? "bg-[#d4a84b] text-[#06231b]"
+                        ? "bg-[#c8401f] text-[#fff7e8]"
                         : ball.runs === 0
-                          ? "bg-white/10 text-[#f5efdf]/85 ring-1 ring-white/15"
-                          : "bg-[#114232] text-[#f5efdf] ring-1 ring-white/20"
+                          ? "bg-[#1e1912]/8 text-[#1e1912]/85 ring-1 ring-[#1e1912]/25"
+                          : "bg-[#e2d3b2] text-[#1e1912] ring-1 ring-[#1e1912]/25"
                 }`}
               >
                 {ball.label}
@@ -241,7 +241,7 @@ function LiveScore({
 function ScoreFromHere({ matchId }: { matchId: string }) {
   return (
     <section className="card space-y-3 p-4 text-center sm:p-5" aria-label="Continue scoring">
-      <p className="text-sm text-[#f5efdf]/70">
+      <p className="text-sm text-[#1e1912]/70">
         Anyone can score this match. If the scoring phone is busy or its battery is low, continue
         from this phone — the score stays in step for everyone.
       </p>
@@ -387,7 +387,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
   }, [data]);
 
   if (loading && !data) {
-    return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading match…</p>;
+    return <p className="py-10 text-center text-lg text-[#1e1912]/80">Loading match…</p>;
   }
 
   if (notFound) {
@@ -422,19 +422,19 @@ export function MatchViewer({ matchId }: { matchId: string }) {
   }
 
   if (!data || !built) {
-    return <p className="py-10 text-center text-lg text-[#f5efdf]/80">Loading match…</p>;
+    return <p className="py-10 text-center text-lg text-[#1e1912]/80">Loading match…</p>;
   }
 
   const { match, players } = data;
   const updateLine = (
-    <p className="text-sm text-[#f5efdf]/65" aria-live="off">
+    <p className="text-sm text-[#1e1912]/65" aria-live="off">
       {lastUpdateMs !== null ? (
         <>
           Last update:{" "}
-          <span className="font-semibold text-[#f5efdf]/85">
+          <span className="font-semibold text-[#1e1912]/85">
             {timeAgo(lastUpdateMs, now)}
           </span>{" "}
-          <span className="text-[#f5efdf]/45">
+          <span className="text-[#1e1912]/45">
             (
             {new Date(lastUpdateMs).toLocaleTimeString("en-IN", {
               hour: "numeric",
@@ -447,7 +447,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
         "Waiting for the first update."
       )}
       {reconnecting && (
-        <span className="ml-1 font-semibold text-[#d4a84b]">· Reconnecting…</span>
+        <span className="ml-1 font-semibold text-[#c8401f]">· Reconnecting…</span>
       )}
     </p>
   );
@@ -493,11 +493,11 @@ export function MatchViewer({ matchId }: { matchId: string }) {
     <div className="mx-auto max-w-2xl space-y-4 pb-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-bold uppercase tracking-wider text-[#d4a84b]">{phaseLabel}</p>
+          <p className="text-sm font-bold uppercase tracking-wider text-[#c8401f]">{phaseLabel}</p>
           <h1 className="h-gold text-2xl sm:text-3xl">
             {match.team_a_name} vs {match.team_b_name}
           </h1>
-          <p className="mt-1 text-sm text-[#f5efdf]/65">
+          <p className="mt-1 text-sm text-[#1e1912]/65">
             {match.overs} over{match.overs === 1 ? "" : "s"} a side ·{" "}
             up to {match.players_per_side} players a side
           </p>
@@ -514,20 +514,20 @@ export function MatchViewer({ matchId }: { matchId: string }) {
 
       {abandoned && (
         <section className="card space-y-3 p-5 text-center">
-          <p className="text-lg font-bold text-[#f5efdf]">This match was abandoned.</p>
+          <p className="text-lg font-bold text-[#1e1912]">This match was abandoned.</p>
           <PlayAgainButton matchId={matchId} />
         </section>
       )}
 
       {!abandoned && !first && (
         <section className="card space-y-3 p-5 text-center">
-          <p className="text-lg font-bold text-[#f5efdf]">Match hasn&apos;t started yet.</p>
+          <p className="text-lg font-bold text-[#1e1912]">Match hasn&apos;t started yet.</p>
           {match.toss_done && match.toss_winner && match.toss_decision && (
-            <p className="text-[#f5efdf]/80">
+            <p className="text-[#1e1912]/80">
               {teamName(match, match.toss_winner)} won the toss and chose to {match.toss_decision}.
             </p>
           )}
-          <p className="text-sm text-[#f5efdf]/65">
+          <p className="text-sm text-[#1e1912]/65">
             The live score will appear here as soon as the first ball is bowled.
           </p>
         </section>
@@ -555,33 +555,33 @@ export function MatchViewer({ matchId }: { matchId: string }) {
           return (
             <section className="card space-y-3 p-5 text-center">
               <div>
-                <p className="text-3xl font-extrabold text-[#d4a84b]">{title}</p>
-                {margin && <p className="mt-1 text-xl font-bold text-[#f5efdf]">{margin}</p>}
+                <p className="text-3xl font-extrabold text-[#c8401f]">{title}</p>
+                {margin && <p className="mt-1 text-xl font-bold text-[#1e1912]">{margin}</p>}
                 {outcome.outcome === "tie" && (
-                  <p className="mt-1 text-lg text-[#f5efdf]/80">
+                  <p className="mt-1 text-lg text-[#1e1912]/80">
                     Both teams finished on the same score.
                   </p>
                 )}
               </div>
               <div className="grid gap-2 text-left">
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#06231b]/70 px-4 py-3 ring-1 ring-white/10">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#ece0c6]/70 px-4 py-3 ring-1 ring-[#1e1912]/12">
                   <span className="min-w-0 truncate font-bold">
                     {teamName(match, second.row.batting_team)}
                   </span>
-                  <span className="score-num shrink-0 text-lg font-extrabold text-[#d4a84b]">
+                  <span className="score-num shrink-0 text-lg font-extrabold text-[#c8401f]">
                     {second.state.runs}/{second.state.wickets}{" "}
-                    <span className="text-sm font-semibold text-[#f5efdf]/65">
+                    <span className="text-sm font-semibold text-[#1e1912]/65">
                       ({formatOvers(second.state.legalBalls)} ov)
                     </span>
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#06231b]/70 px-4 py-3 ring-1 ring-white/10">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#ece0c6]/70 px-4 py-3 ring-1 ring-[#1e1912]/12">
                   <span className="min-w-0 truncate font-bold">
                     {teamName(match, first.row.batting_team)}
                   </span>
-                  <span className="score-num shrink-0 text-lg font-extrabold text-[#d4a84b]">
+                  <span className="score-num shrink-0 text-lg font-extrabold text-[#c8401f]">
                     {first.state.runs}/{first.state.wickets}{" "}
-                    <span className="text-sm font-semibold text-[#f5efdf]/65">
+                    <span className="text-sm font-semibold text-[#1e1912]/65">
                       ({formatOvers(first.state.legalBalls)} ov)
                     </span>
                   </span>
@@ -605,14 +605,14 @@ export function MatchViewer({ matchId }: { matchId: string }) {
 
       {breakView && first && (
         <section className="card space-y-3 p-5 text-center">
-          <p className="text-lg font-bold text-[#f5efdf]">
+          <p className="text-lg font-bold text-[#1e1912]">
             {teamName(match, first.row.batting_team)} — first innings
           </p>
-          <p className="score-num text-5xl font-extrabold text-[#d4a84b]">
+          <p className="score-num text-5xl font-extrabold text-[#c8401f]">
             {first.state.runs}
-            <span className="text-3xl text-[#f5efdf]/60">/{first.state.wickets}</span>
+            <span className="text-3xl text-[#1e1912]/60">/{first.state.wickets}</span>
           </p>
-          <p className="text-[#f5efdf]/80">
+          <p className="text-[#1e1912]/80">
             {formatOvers(first.state.legalBalls)} overs ·{" "}
             {first.state.endReason === "all_out"
               ? "All out"
@@ -620,7 +620,7 @@ export function MatchViewer({ matchId }: { matchId: string }) {
                 ? "Overs finished"
                 : "Innings over"}
           </p>
-          <p className="mx-auto max-w-md rounded-xl bg-[#d4a84b]/10 px-4 py-3 text-lg font-bold text-[#d4a84b] ring-1 ring-[#d4a84b]/30">
+          <p className="mx-auto max-w-md rounded-xl bg-[#c8401f]/10 px-4 py-3 text-lg font-bold text-[#c8401f] ring-1 ring-[#c8401f]/30">
             {teamName(match, first.row.bowling_team)} need {plural(first.state.runs + 1, "run")} to
             win from {plural(snap.rules.overs, "over")}.
           </p>

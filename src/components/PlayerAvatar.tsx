@@ -36,7 +36,7 @@ export function PlayerAvatar({
         height={96}
         unoptimized
         onError={() => setFailedUrl(photoUrl ?? null)}
-        className={`${SIZES[size]} shrink-0 rounded-full bg-[#0b1d3a] object-cover ring-[#d4a84b] ${className}`}
+        className={`${SIZES[size]} shrink-0 rounded-full bg-[#1e1912] object-cover ring-[#1e1912] ${className}`}
       />
     );
   }
@@ -44,7 +44,7 @@ export function PlayerAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`${SIZES[size]} flex shrink-0 items-center justify-center rounded-full bg-[#0b1d3a] font-extrabold text-[#d4a84b] ring-[#d4a84b] ${className}`}
+      className={`${SIZES[size]} flex shrink-0 items-center justify-center rounded-full bg-[#1e1912] font-[family-name:var(--font-display)] font-extrabold text-[#fff7e8] ring-[#1e1912] ${className}`}
     >
       {initialsOf(name || "Guest")}
     </span>

@@ -110,26 +110,26 @@ export default function AdminPlayersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
-          <h1 className="text-3xl font-extrabold text-[#d4a84b]">Player Management</h1>
-          <p className="mt-1 text-[#f5efdf]/80">
+          <h1 className="text-3xl font-extrabold text-[#c8401f]">Player Management</h1>
+          <p className="mt-1 text-[#1e1912]/80">
             Add, edit, hide or remove league players, save teams and write the league rules.
           </p>
         </div>
         <Link
           href="/admin/teams"
-          className="flex min-h-14 items-center rounded-xl bg-white/10 px-5 font-bold text-[#f5efdf] ring-1 ring-white/20"
+          className="flex min-h-14 items-center rounded-xl bg-[#1e1912]/8 px-5 font-bold text-[#1e1912] ring-1 ring-[#1e1912]/25"
         >
           Saved teams
         </Link>
         <Link
           href="/admin/rules"
-          className="flex min-h-14 items-center rounded-xl bg-white/10 px-5 font-bold text-[#f5efdf] ring-1 ring-white/20"
+          className="flex min-h-14 items-center rounded-xl bg-[#1e1912]/8 px-5 font-bold text-[#1e1912] ring-1 ring-[#1e1912]/25"
         >
           League rules
         </Link>
         <button
           type="button" onClick={signOut}
-          className="flex min-h-14 items-center rounded-xl bg-white/10 px-5 font-bold text-[#f5efdf] ring-1 ring-white/20"
+          className="flex min-h-14 items-center rounded-xl bg-[#1e1912]/8 px-5 font-bold text-[#1e1912] ring-1 ring-[#1e1912]/25"
         >
           Sign out
         </button>
@@ -144,27 +144,27 @@ export default function AdminPlayersPage() {
           type="search" value={search} onChange={(e) => setSearch(e.target.value)}
           placeholder="Search players by name…"
           aria-label="Search players"
-          className="min-h-14 min-w-56 flex-1 rounded-xl bg-[#0b3226] px-4 text-lg text-[#f5efdf] ring-1 ring-white/20 outline-none focus:ring-2 focus:ring-[#d4a84b]"
+          className="min-h-14 min-w-56 flex-1 rounded-xl bg-[#f3e8d0] px-4 text-lg text-[#1e1912] ring-1 ring-[#1e1912]/25 outline-none focus:ring-2 focus:ring-[#c8401f]"
         />
-        <label className="flex min-h-14 items-center gap-2 rounded-xl bg-[#0b3226] px-4 font-bold ring-1 ring-white/10">
+        <label className="flex min-h-14 items-center gap-2 rounded-xl bg-[#f3e8d0] px-4 font-bold ring-1 ring-[#1e1912]/12">
           <input
             type="checkbox" checked={showHidden}
             onChange={(e) => setShowHidden(e.target.checked)}
-            className="h-6 w-6 accent-[#d4a84b]"
+            className="h-6 w-6 accent-[#c8401f]"
           />
           Show hidden
         </label>
         <button
           type="button" onClick={() => { setAdding((v) => !v); setEditingId(null); }}
-          className="flex min-h-14 items-center rounded-xl bg-[#d4a84b] px-5 text-lg font-bold text-[#06231b]"
+          className="flex min-h-14 items-center rounded-xl bg-[#c8401f] px-5 text-lg font-bold text-[#fff7e8]"
         >
           {adding ? "Close" : "Add player"}
         </button>
       </div>
 
       {adding && (
-        <section className="rounded-2xl bg-[#0b3226] p-5 ring-1 ring-white/10">
-          <h2 className="mb-4 text-xl font-bold text-[#d4a84b]">New player</h2>
+        <section className="rounded-2xl bg-[#f3e8d0] p-5 ring-1 ring-[#1e1912]/12">
+          <h2 className="mb-4 text-xl font-bold text-[#c8401f]">New player</h2>
           <PlayerForm
             onDone={() => { setAdding(false); void load(); }}
             onCancel={() => setAdding(false)}
@@ -173,9 +173,9 @@ export default function AdminPlayersPage() {
       )}
 
       {loading ? (
-        <p className="text-lg text-[#f5efdf]/80">Loading players…</p>
+        <p className="text-lg text-[#1e1912]/80">Loading players…</p>
       ) : visible.length === 0 ? (
-        <p className="rounded-xl bg-[#0b3226] p-5 text-lg ring-1 ring-white/10">
+        <p className="rounded-xl bg-[#f3e8d0] p-5 text-lg ring-1 ring-[#1e1912]/12">
           No players{search ? ` match “${search}”` : " yet"}. Tap “Add player” to create the first one.
         </p>
       ) : (
@@ -184,8 +184,8 @@ export default function AdminPlayersPage() {
             <div key={player.id} className="space-y-2">
               <PlayerCard player={player} />
               {editingId === player.id ? (
-                <section className="rounded-2xl bg-[#0b3226] p-5 ring-1 ring-white/10">
-                  <h3 className="mb-4 text-lg font-bold text-[#d4a84b]">Edit {player.name}</h3>
+                <section className="rounded-2xl bg-[#f3e8d0] p-5 ring-1 ring-[#1e1912]/12">
+                  <h3 className="mb-4 text-lg font-bold text-[#c8401f]">Edit {player.name}</h3>
                   <PlayerForm
                     player={player}
                     onDone={() => { setEditingId(null); void load(); }}
@@ -196,13 +196,13 @@ export default function AdminPlayersPage() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button" onClick={() => setEditingId(player.id)}
-                    className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-[#d4a84b] px-4 font-bold text-[#06231b]"
+                    className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-[#c8401f] px-4 font-bold text-[#fff7e8]"
                   >
                     Edit
                   </button>
                   <button
                     type="button" onClick={() => void setActive(player, !player.is_active)}
-                    className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-white/10 px-4 font-bold text-[#f5efdf] ring-1 ring-white/20"
+                    className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-[#1e1912]/8 px-4 font-bold text-[#1e1912] ring-1 ring-[#1e1912]/25"
                   >
                     {player.is_active ? "Hide" : "Show"}
                   </button>

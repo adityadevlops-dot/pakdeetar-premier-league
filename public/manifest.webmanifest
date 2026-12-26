@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#04120d",
-  "theme_color": "#04120d",
+  "background_color": "#f0e5cf",
+  "theme_color": "#f0e5cf",
   "lang": "en",
   "categories": ["sports", "entertainment"],
   "icons": [
